@@ -1,0 +1,44 @@
+/* Localizador de agencias: panel a la izquierda, mapa a la derecha */
+.mapa-contenedor {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+.panel h2 { font-size: 1rem; margin: 1.1rem 0 .4rem; }
+.panel h2:first-child { margin-top: 0; }
+.mapa { padding: .5rem; position: sticky; top: 1rem; }
+#map { height: 640px; border-radius: 8px; }
+
+.datos-agencia { margin-top: .7rem; font-size: .9rem; }
+.datos-agencia:empty { display: none; }
+.datos-agencia strong { color: var(--azul); }
+
+.rutas { display: grid; gap: .6rem; margin-top: .8rem; }
+.ruta {
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: .7rem .9rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .2rem .6rem;
+    background: #fbfdff;
+}
+.ruta h3 { margin: 0; font-size: .98rem; }
+.ruta p { margin: 0; font-size: .88rem; color: var(--suave); }
+.ruta .boton { grid-row: 1 / span 3; grid-column: 2; align-self: center; padding: .45rem .8rem; }
+.ruta-seleccionada { border-color: var(--azul-2); background: #eef4fb; box-shadow: inset 4px 0 0 var(--azul-2); }
+.insignias { display: flex; gap: .3rem; flex-wrap: wrap; }
+.insignia { font-size: .7rem; font-weight: 700; padding: .1rem .45rem; border-radius: 999px; background: #e3f4eb; color: #146c45; }
+.insignia-corta { background: #e7eefb; color: var(--azul-2); }
+.error-mapa { color: var(--rojo); font-weight: 600; }
+
+.instrucciones { margin-top: 1rem; font-size: .88rem; }
+.instrucciones summary { cursor: pointer; font-weight: 600; color: var(--azul); }
+.instrucciones ol { padding-left: 1.2rem; max-height: 260px; overflow: auto; }
+
+@media (max-width: 900px) {
+    .mapa-contenedor { grid-template-columns: 1fr; }
+    #map { height: 450px; }
+    .mapa { position: static; }
+}

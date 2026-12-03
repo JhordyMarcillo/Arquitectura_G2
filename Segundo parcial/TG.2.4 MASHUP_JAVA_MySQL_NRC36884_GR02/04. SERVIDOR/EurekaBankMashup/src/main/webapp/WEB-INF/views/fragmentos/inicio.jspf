@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><c:out value="${titulo}"/> · EurekaBank</title>
+    <link rel="icon" href="${pageContext.request.contextPath}/img/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
+    <c:if test="${usaMapa}">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/mapa.css">
+    </c:if>
+</head>
+<body>
+<header class="barra">
+    <a class="marca" href="${pageContext.request.contextPath}/dashboard">
+        <img src="${pageContext.request.contextPath}/img/logo.svg" alt="" width="34" height="34">
+        <span>EurekaBank <small>Mashup</small></span>
+    </a>
+    <c:if test="${not empty usuarioSesion}">
+        <nav class="menu">
+            <c:choose>
+                <c:when test="${usuarioSesion.rol() == 'ADMIN'}">
+                    <a href="${pageContext.request.contextPath}/admin/establecimientos" class="${seccion == 'admin' ? 'activo' : ''}">Establecimientos y QR</a>
+                </c:when>
+                <c:otherwise>
+                    <a href="${pageContext.request.contextPath}/dashboard" class="${seccion == 'inicio' ? 'activo' : ''}">Inicio</a>
+                    <a href="${pageContext.request.contextPath}/cuentas" class="${seccion == 'cuentas' ? 'activo' : ''}">Mis cuentas</a>
+                    <a href="${pageContext.request.contextPath}/conversion" class="${seccion == 'conversion' ? 'activo' : ''}">Conversión</a>
+                    <a href="${pageContext.request.contextPath}/pago/escanear" class="${seccion == 'pago' ? 'activo' : ''}">Pagar con QR</a>
+                    <a href="${pageContext.request.contextPath}/pago/historial" class="${seccion == 'historial' ? 'activo' : ''}">Historial de pagos</a>
+                </c:otherwise>
+            </c:choose>
+            <a href="${pageContext.request.contextPath}/agencias" class="${seccion == 'agencias' ? 'activo' : ''}">Agencias</a>
+        </nav>
+        <form class="salir" method="post" action="${pageContext.request.contextPath}/logout">
+            <input type="hidden" name="_csrf" value="${csrf}">
+            <span class="usuario"><c:out value="${usuarioSesion.nombre()}"/></span>
+            <button type="submit" class="boton boton-claro">Cerrar sesión</button>
+        </form>
+    </c:if>
+    <c:if test="${empty usuarioSesion}">
+        <nav class="menu">
+            <a href="${pageContext.request.contextPath}/agencias" class="${seccion == 'agencias' ? 'activo' : ''}">Agencias</a>
+            <a href="${pageContext.request.contextPath}/login">Iniciar sesión</a>
+        </nav>
+    </c:if>
+</header>
+<main class="contenido">
+<c:if test="${not empty mensaje}">
+    <div class="alerta alerta-${mensaje.tipo()}" role="status"><c:out value="${mensaje.texto()}"/></div>
+</c:if>

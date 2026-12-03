@@ -1,0 +1,2 @@
+# 05_ARQUITECTURA
+Diagrama de despliegue (`DDESP_EUREKABANK.png`): clientes, servidor Payara 7 (dominio eurekarest) y Amazon RDS for MySQL 8.4 (puerto 3306, SSL) con el usuario de aplicación eureka_rest. Diagrama de componentes (`DCOMP_EUREKABANK.png`): clientes, API REST, filtro de autenticación, servicios, repositorios y la base en RDS. Los `.oom` son los del TI.1.3; las imágenes son las vigentes.

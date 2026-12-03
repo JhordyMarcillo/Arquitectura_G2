@@ -1,0 +1,387 @@
+[
+ {
+  "codigo": "SEG01",
+  "escenario": "Panel sin iniciar sesión",
+  "esperado": "Redirige al login",
+  "obtenido": "HTTP 302 -> /login",
+  "ok": true
+ },
+ {
+  "codigo": "SEG02",
+  "escenario": "Clave incorrecta",
+  "esperado": "Mensaje genérico",
+  "obtenido": "Usuario o contraseña incorrectos",
+  "ok": true
+ },
+ {
+  "codigo": "BD01",
+  "escenario": "Conectar con MySQL en AWS y consultar clientes",
+  "esperado": "Se recupera el cliente",
+  "obtenido": "Hola, Germán",
+  "ok": true
+ },
+ {
+  "codigo": "BD02",
+  "escenario": "Consultar cuentas",
+  "esperado": "4 cuentas del cliente",
+  "obtenido": "4 cuentas",
+  "ok": true
+ },
+ {
+  "codigo": "CP01",
+  "escenario": "Consultar saldo",
+  "esperado": "USD 2.500",
+  "obtenido": "2500.00",
+  "ok": true
+ },
+ {
+  "codigo": "CP02",
+  "escenario": "Depositar USD 500",
+  "esperado": "USD 3.000",
+  "obtenido": "Depósito de 500,00 registrado. Nuevo saldo: 3.000,00 (saldo 3000.00)",
+  "ok": true
+ },
+ {
+  "codigo": "CP03",
+  "escenario": "Retirar USD 300",
+  "esperado": "USD 2.700",
+  "obtenido": "Retiro de 300,00 registrado. Nuevo saldo: 2.700,00 (saldo 2700.00)",
+  "ok": true
+ },
+ {
+  "codigo": "CP04",
+  "escenario": "Retirar más del saldo (USD 5.000)",
+  "esperado": "Operación rechazada",
+  "obtenido": "Operación rechazada: Saldo insuficiente (saldo 2700.00)",
+  "ok": true
+ },
+ {
+  "codigo": "CP05",
+  "escenario": "Depositar valor negativo (-100)",
+  "esperado": "Operación rechazada",
+  "obtenido": "Operación rechazada: El valor debe ser mayor que cero (saldo 2700.00)",
+  "ok": true
+ },
+ {
+  "codigo": "CP06",
+  "escenario": "Retirar valor cero",
+  "esperado": "Operación rechazada",
+  "obtenido": "Operación rechazada: El valor debe ser mayor que cero (saldo 2700.00)",
+  "ok": true
+ },
+ {
+  "codigo": "CP07",
+  "escenario": "Operar cuenta inexistente",
+  "esperado": "Operación rechazada",
+  "obtenido": "Operación rechazada: La cuenta no existe",
+  "ok": true
+ },
+ {
+  "codigo": "CP08",
+  "escenario": "Operar cuenta inactiva",
+  "esperado": "Operación rechazada",
+  "obtenido": "Operación rechazada: La cuenta no está activa",
+  "ok": true
+ },
+ {
+  "codigo": "SEG03",
+  "escenario": "Retirar de la cuenta de otro cliente",
+  "esperado": "HTTP 403",
+  "obtenido": "HTTP 403",
+  "ok": true
+ },
+ {
+  "codigo": "RF10",
+  "escenario": "Historial de la cuenta",
+  "esperado": "Apertura, depósito y retiro",
+  "obtenido": "3 movimientos",
+  "ok": true
+ },
+ {
+  "codigo": "SEG04",
+  "escenario": "POST sin token CSRF",
+  "esperado": "HTTP 403",
+  "obtenido": "HTTP 403",
+  "ok": true
+ },
+ {
+  "codigo": "API01",
+  "escenario": "Consultar USD a EUR",
+  "esperado": "Obtener tasa",
+  "obtenido": "1 USD = 0,9134 EUR",
+  "ok": true
+ },
+ {
+  "codigo": "API02",
+  "escenario": "Consultar EUR a USD",
+  "esperado": "Obtener tasa",
+  "obtenido": "1 EUR = 1,0948 USD",
+  "ok": true
+ },
+ {
+  "codigo": "API03",
+  "escenario": "Convertir USD 100 a EUR",
+  "esperado": "Importe convertido",
+  "obtenido": "EUR 91,34 (1 USD = 0,9134 EUR, 30/11/2026)",
+  "ok": true
+ },
+ {
+  "codigo": "API04",
+  "escenario": "Moneda no admitida (XYZ)",
+  "esperado": "Error controlado",
+  "obtenido": "La moneda USD o XYZ no está admitida por el servicio",
+  "ok": true
+ },
+ {
+  "codigo": "API05",
+  "escenario": "API no disponible",
+  "esperado": "Informa que no está disponible",
+  "obtenido": "El servicio de tasas de cambio no está disponible",
+  "ok": true
+ },
+ {
+  "codigo": "INT03",
+  "escenario": "MySQL + API no disponible",
+  "esperado": "Saldo y aviso",
+  "obtenido": "USD 2.700,00 + 'No fue posible obtener la tasa'",
+  "ok": true
+ },
+ {
+  "codigo": "API06",
+  "escenario": "Monedas iguales",
+  "esperado": "Importe original",
+  "obtenido": "USD 100,00",
+  "ok": true
+ },
+ {
+  "codigo": "INT01",
+  "escenario": "MySQL + Frankfurter: saldo y tasa",
+  "esperado": "Saldo y tasa",
+  "obtenido": "USD 2.700,00 · tasa 0,9134",
+  "ok": true
+ },
+ {
+  "codigo": "INT02",
+  "escenario": "Saldo convertido",
+  "esperado": "Saldo equivalente",
+  "obtenido": "EUR 2.466,18",
+  "ok": true
+ },
+ {
+  "codigo": "INT04",
+  "escenario": "Fecha de referencia de la tasa",
+  "esperado": "Fecha mostrada",
+  "obtenido": "30/11/2026",
+  "ok": true
+ },
+ {
+  "codigo": "QR01",
+  "escenario": "QR válido",
+  "esperado": "Identifica el comercio",
+  "obtenido": "Supermercado Los Andes",
+  "ok": true
+ },
+ {
+  "codigo": "QR02",
+  "escenario": "QR inexistente",
+  "esperado": "Rechaza el código",
+  "obtenido": "El código QR no está registrado en EurekaBank",
+  "ok": true
+ },
+ {
+  "codigo": "QR03",
+  "escenario": "QR inactivo",
+  "esperado": "Rechaza el código",
+  "obtenido": "El código QR está inactivo",
+  "ok": true
+ },
+ {
+  "codigo": "QR04",
+  "escenario": "QR expirado",
+  "esperado": "Rechaza el código",
+  "obtenido": "El código QR expiró",
+  "ok": true
+ },
+ {
+  "codigo": "QR06",
+  "escenario": "Importe negativo",
+  "esperado": "Rechaza el pago",
+  "obtenido": "Pago rechazado: Importe inválido",
+  "ok": true
+ },
+ {
+  "codigo": "QR08",
+  "escenario": "Cuenta ajena",
+  "esperado": "Rechaza la operación",
+  "obtenido": "HTTP 403",
+  "ok": true
+ },
+ {
+  "codigo": "QR10",
+  "escenario": "Saldo insuficiente",
+  "esperado": "Rechaza el pago",
+  "obtenido": "Pago rechazado: Saldo insuficiente",
+  "ok": true
+ },
+ {
+  "codigo": "QR12",
+  "escenario": "Monedas diferentes (cuenta en EUR)",
+  "esperado": "Rechaza el pago",
+  "obtenido": "Pago rechazado: Las monedas de las cuentas no coinciden",
+  "ok": true
+ },
+ {
+  "codigo": "QR11",
+  "escenario": "Comercio inactivo",
+  "esperado": "Rechaza el pago",
+  "obtenido": "El establecimiento no está habilitado para recibir pagos",
+  "ok": true
+ },
+ {
+  "codigo": "QR05",
+  "escenario": "Importe válido",
+  "esperado": "Permite continuar",
+  "obtenido": "Confirmación mostrada",
+  "ok": true
+ },
+ {
+  "codigo": "QR07",
+  "escenario": "Cuenta propia",
+  "esperado": "Valida la operación",
+  "obtenido": "Cuenta 22000010002 aceptada",
+  "ok": true
+ },
+ {
+  "codigo": "QR09",
+  "escenario": "Saldo suficiente",
+  "esperado": "Procesa el pago",
+  "obtenido": "Comprobante EB-F34D26A4-114C-4F47",
+  "ok": true
+ },
+ {
+  "codigo": "QR-INT",
+  "escenario": "Prueba integral del pago (USD 45,50)",
+  "esperado": "800,00→754,50 y 1.000,00→1.045,50",
+  "obtenido": "800.00→754.50 y 1000.00→1045.50",
+  "ok": true
+ },
+ {
+  "codigo": "QR13",
+  "escenario": "Repetir la misma solicitud",
+  "esperado": "Evita duplicar el pago",
+  "obtenido": "Este pago ya había sido procesado. No se realizó un nuevo cobro. · pagos en BD: 1 · saldo 754.50",
+  "ok": true
+ },
+ {
+  "codigo": "QR14",
+  "escenario": "Error durante el crédito",
+  "esperado": "Revierte también el débito",
+  "obtenido": "No se pudo procesar el pago. La operación se revirtió y no se debitó su cuenta. · saldo 2700.00→2700.00",
+  "ok": true
+ },
+ {
+  "codigo": "QR15",
+  "escenario": "Consultar historial",
+  "esperado": "Muestra los pagos",
+  "obtenido": "1 pago(s)",
+  "ok": true
+ },
+ {
+  "codigo": "QR16",
+  "escenario": "Consultar comprobante ajeno",
+  "esperado": "Deniega el acceso",
+  "obtenido": "HTTP 403",
+  "ok": true
+ },
+ {
+  "codigo": "ACID",
+  "escenario": "Un débito y un crédito por el mismo importe",
+  "esperado": "2 movimientos de 45,50",
+  "obtenido": "PAGO_QR_SALIDA 45.50 754.50 | PAGO_QR_ENTRADA 45.50 1045.50",
+  "ok": true
+ },
+ {
+  "codigo": "SEG05",
+  "escenario": "Cliente entra al módulo de administración",
+  "esperado": "HTTP 403",
+  "obtenido": "HTTP 403",
+  "ok": true
+ },
+ {
+  "codigo": "SEG06",
+  "escenario": "Cliente pide la imagen QR",
+  "esperado": "HTTP 403",
+  "obtenido": "HTTP 403",
+  "ok": true
+ },
+ {
+  "codigo": "ADM01",
+  "escenario": "Inicio de sesión del administrador",
+  "esperado": "Módulo de establecimientos",
+  "obtenido": "Establecimientos y códigos QR",
+  "ok": true
+ },
+ {
+  "codigo": "RF11",
+  "escenario": "Registrar establecimiento",
+  "esperado": "Comercio registrado",
+  "obtenido": "Establecimiento Panadería La Espiga registrado.",
+  "ok": true
+ },
+ {
+  "codigo": "RF11b",
+  "escenario": "Registrar RUC repetido",
+  "esperado": "Rechazado",
+  "obtenido": "Ya existe un establecimiento con ese RUC",
+  "ok": true
+ },
+ {
+  "codigo": "RF12",
+  "escenario": "Generar QR del nuevo comercio",
+  "esperado": "Token UUID guardado",
+  "obtenido": "Código QR #6 generado.",
+  "ok": true
+ },
+ {
+  "codigo": "RF12b",
+  "escenario": "Imagen PNG del QR",
+  "esperado": "image/png",
+  "obtenido": "image/png · 547 bytes",
+  "ok": true
+ },
+ {
+  "codigo": "SEG07",
+  "escenario": "Seis intentos fallidos seguidos",
+  "esperado": "Bloqueo temporal",
+  "obtenido": "Demasiados intentos fallidos. Espere 5 minutos e intente de nuevo",
+  "ok": true
+ },
+ {
+  "codigo": "MAP02",
+  "escenario": "Consultar agencias",
+  "esperado": "Agencias activas",
+  "obtenido": "7 agencias: AGE001, AGE007, AGE005, AGE004, AGE006, AGE002, AGE003",
+  "ok": true
+ },
+ {
+  "codigo": "MAP04",
+  "escenario": "Agencia inactiva",
+  "esperado": "No aparece",
+  "obtenido": "AGE008 ausente",
+  "ok": true
+ },
+ {
+  "codigo": "MAP12",
+  "escenario": "Agencia sin coordenadas válidas",
+  "esperado": "Se excluye",
+  "obtenido": "AGE009 excluida",
+  "ok": true
+ },
+ {
+  "codigo": "MAP03",
+  "escenario": "Registrar una nueva agencia",
+  "esperado": "Aparece al consultar",
+  "obtenido": "AGE010 visible",
+  "ok": true
+ }
+]

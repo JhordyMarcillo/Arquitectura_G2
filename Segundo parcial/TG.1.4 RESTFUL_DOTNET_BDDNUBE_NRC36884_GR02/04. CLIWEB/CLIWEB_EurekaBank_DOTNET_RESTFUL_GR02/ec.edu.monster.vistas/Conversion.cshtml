@@ -1,0 +1,63 @@
+@page
+@model PaginaConversion
+@{
+    ViewData["Title"] = "Conversion de monedas";
+    ViewData["Subtitulo"] = "Tasas de cambio en linea (API Frankfurter) para importes y saldos de cuentas.";
+}
+@if (Model.MensajeError is not null)
+{
+    <div class="alerta error">@Iconos.Svg("alerta") <span>@Model.MensajeError</span></div>
+}
+<div class="rejilla-2">
+    <div>
+        <form method="post" asp-page-handler="Importe" class="tarjeta" style="padding:28px;margin-bottom:24px">
+            <div class="encabezado-form">
+                <span class="icono-caja azul" style="width:48px;height:48px">@Iconos.Svg("cambio")</span>
+                <div><h2>Convertir un importe</h2><p>Cualquier par de monedas disponibles.</p></div>
+            </div>
+            <div class="campo"><label for="monto">Monto</label><input id="monto" name="Monto" value="@Model.Monto" inputmode="decimal" placeholder="0.00" class="grande" required /></div>
+            <div class="fila-2">
+                <div class="campo"><label for="de">De</label>
+                    <select id="de" name="De">@foreach (var m in Model.Monedas) { <option value="@m" selected="@(m == Model.De)">@m</option> }</select></div>
+                <div class="campo"><label for="a">A</label>
+                    <select id="a" name="A">@foreach (var m in Model.Monedas) { <option value="@m" selected="@(m == Model.A)">@m</option> }</select></div>
+            </div>
+            <button type="submit" class="boton primario ancho">Convertir</button>
+        </form>
+
+        <form method="post" asp-page-handler="Saldo" class="tarjeta" style="padding:28px">
+            <div class="encabezado-form">
+                <span class="icono-caja azul" style="width:48px;height:48px">@Iconos.Svg("banco")</span>
+                <div><h2>Convertir el saldo de una cuenta</h2><p>Soles (PEN) y dolares (USD) segun la cuenta.</p></div>
+            </div>
+            <div class="fila-2">
+                <div class="campo"><label for="cuenta">Cuenta</label><input id="cuenta" name="Cuenta" value="@Model.Cuenta" maxlength="8" pattern="\d{8}" title="8 digitos" placeholder="00100001" required /></div>
+                <div class="campo"><label for="amoneda">Convertir a</label>
+                    <select id="amoneda" name="AMoneda">@foreach (var m in Model.Monedas) { <option value="@m" selected="@(m == Model.AMoneda)">@m</option> }</select></div>
+            </div>
+            <button type="submit" class="boton primario ancho">Convertir saldo</button>
+        </form>
+    </div>
+
+    <div class="tarjeta" style="padding:32px">
+        @if (Model.Resultado is not null)
+        {
+            var r = Model.Resultado;
+            <div class="comprobante">
+                <div class="circulo exito">@Iconos.Svg("check")</div>
+                <h3>@r.Monto.ToString("#,##0.00", System.Globalization.CultureInfo.InvariantCulture) @r.De = @r.Resultado.ToString("#,##0.00", System.Globalization.CultureInfo.InvariantCulture) @r.A</h3>
+                <p>@r.Mensaje</p>
+                <dl class="detalle">
+                    @if (r.Cuenta is not null) { <div><dt>Cuenta</dt><dd>@r.Cuenta</dd></div> }
+                    <div><dt>Tasa</dt><dd>1 @r.De = @r.Tasa.ToString("0.#####", System.Globalization.CultureInfo.InvariantCulture) @r.A</dd></div>
+                    <div><dt>Fecha de la tasa</dt><dd>@r.Fecha</dd></div>
+                    <div><dt>Fuente</dt><dd>api.frankfurter.dev</dd></div>
+                </dl>
+            </div>
+        }
+        else
+        {
+            <div class="vacio">@Iconos.Svg("cambio")<strong>El resultado aparecera aqui</strong>Elija una conversion.</div>
+        }
+    </div>
+</div>

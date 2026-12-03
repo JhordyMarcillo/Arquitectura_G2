@@ -1,0 +1,41 @@
+<UserControl x:Class="ec.edu.monster.vistas.PaginaPagoQr"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:ec.edu.monster.vistas">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+            <Border Style="{StaticResource Tarjeta}" Padding="28" Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Text="1. Identificar el comercio" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="Elija un comercio o escriba el codigo de su QR." Style="{StaticResource TextoSubtitulo}" Margin="0,2,0,16" />
+                    <TextBlock Text="COMERCIO" Style="{StaticResource TextoEtiqueta}" />
+                    <ComboBox x:Name="ComboComercios" Height="40" DisplayMemberPath="Nombre" SelectionChanged="ComboComercios_SelectionChanged" Margin="0,0,0,12" />
+                    <Image x:Name="ImagenQr" Width="170" Height="170" HorizontalAlignment="Center" Margin="0,4,0,12" />
+                    <TextBlock Text="O ESCRIBA EL CODIGO" Style="{StaticResource TextoEtiqueta}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Identificar" Style="{StaticResource BotonSecundario}" Margin="12,0,0,0" Click="Identificar_Click" />
+                        <TextBox x:Name="CampoCodigo" />
+                    </DockPanel>
+                    <TextBlock x:Name="TextoComercio" Style="{StaticResource TextoSubtitulo}" Margin="0,12,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Tarjeta}" Padding="28">
+                <StackPanel>
+                    <TextBlock Text="2. Pagar" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <TextBlock Text="CUENTA DE ORIGEN" Style="{StaticResource TextoEtiqueta}" />
+                    <TextBox x:Name="CampoCuenta" MaxLength="8" Margin="0,0,0,16" />
+                    <TextBlock Text="CLAVE DE LA CUENTA" Style="{StaticResource TextoEtiqueta}" />
+                    <PasswordBox x:Name="CampoClave" MaxLength="6" Margin="0,0,0,16" />
+                    <TextBlock Text="IMPORTE" Style="{StaticResource TextoEtiqueta}" />
+                    <TextBox x:Name="CampoImporte" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="Se descuenta tambien el costo por movimiento. Cuenta y comercio deben ser de la misma moneda." Style="{StaticResource TextoSubtitulo}" FontSize="12" Margin="0,14,0,0" TextWrapping="Wrap" />
+                    <Button x:Name="BotonPagar" Content="Pagar" Style="{StaticResource BotonPrimario}" Margin="0,18,0,0" Click="Pagar_Click" IsEnabled="False" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+        <v:PanelResultado x:Name="Resultado" Grid.Column="2" />
+    </Grid>
+</UserControl>

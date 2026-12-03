@@ -1,0 +1,118 @@
+@page
+@model PaginaPagoQr
+@{
+    ViewData["Title"] = "Pagar con QR";
+    ViewData["Subtitulo"] = "Escanee el codigo del comercio o escriba su codigo y confirme el pago.";
+}
+@if (Model.MensajeError is not null && Model.Resultado is null && Model.CodigoError is null)
+{
+    <div class="alerta error">@Iconos.Svg("alerta") <span>@Model.MensajeError</span></div>
+}
+<div class="rejilla-2">
+    <div>
+        <div class="tarjeta" style="padding:28px;margin-bottom:24px">
+            <div class="encabezado-form">
+                <span class="icono-caja azul" style="width:48px;height:48px">@Iconos.Svg("qr")</span>
+                <div><h2>1. Identificar el comercio</h2><p>Con la camara o escribiendo el codigo.</p></div>
+            </div>
+            <div id="lector" class="lector"></div>
+            <div class="botones-fila">
+                <button type="button" class="boton secundario" id="btnCamara">Escanear con la camara</button>
+                <span id="estadoCamara" class="secundario"></span>
+            </div>
+            <form method="get" class="busqueda" style="margin-top:14px">
+                <div class="campo">
+                    <label for="codigo">Codigo del QR</label>
+                    <input id="codigo" name="Codigo" value="@Model.Codigo" placeholder="EUREKABANK|PAY|..." />
+                </div>
+                <button type="submit" class="boton primario">Identificar</button>
+            </form>
+        </div>
+
+        <form method="post" class="tarjeta" style="padding:28px">
+            <div class="encabezado-form"><div><h2>2. Pagar</h2>
+                <p>@(Model.ComercioElegido is null ? "Primero identifique un comercio." : "Comercio: " + Model.ComercioElegido.Nombre + " (cobra en " + Model.ComercioElegido.Moneda + ")")</p></div></div>
+            <input type="hidden" name="Codigo" value="@Model.Codigo" />
+            <input type="hidden" name="ClaveIdempotencia" value="@Model.ClaveIdempotencia" />
+            <div class="campo"><label for="cuenta">Cuenta de origen</label><input id="cuenta" name="Cuenta" value="@Model.Cuenta" maxlength="8" pattern="\d{8}" title="8 digitos" placeholder="00100002" required /></div>
+            <div class="campo"><label for="clave">Clave de la cuenta</label><input id="clave" name="Clave" type="password" maxlength="6" required /></div>
+            <div class="campo"><label for="importe">Importe</label><input id="importe" name="Importe" value="@Model.Importe" inputmode="decimal" placeholder="0.00" class="grande" required /></div>
+            <div class="nota-info">@Iconos.Svg("info")<span>El pago descuenta tambien el costo por movimiento de la cuenta. Cuenta y comercio deben ser de la misma moneda.</span></div>
+            <button type="submit" class="boton primario ancho" disabled="@(Model.ComercioElegido is null)">Pagar</button>
+        </form>
+    </div>
+
+    <div>
+        <div class="tarjeta" style="padding:32px;margin-bottom:24px">
+            @if (Model.Resultado?.Pago is not null)
+            {
+                var p = Model.Resultado.Pago;
+                <div class="comprobante">
+                    <div class="circulo exito">@Iconos.Svg("check")</div>
+                    <h3>@(Model.Resultado.Repetido ? "Pago ya procesado" : "Pago aprobado")</h3>
+                    <p>@Model.Resultado.Mensaje</p>
+                    <dl class="detalle">
+                        <div><dt>Referencia</dt><dd>@p.Referencia</dd></div>
+                        <div><dt>Comercio</dt><dd>@p.Comercio</dd></div>
+                        <div><dt>Cuenta de origen</dt><dd>@p.CuentaOrigen</dd></div>
+                        <div><dt>Importe</dt><dd>@Formato.Dinero(p.Moneda, p.Importe)</dd></div>
+                        @if (!Model.Resultado.Repetido) { <div><dt>Nuevo saldo</dt><dd class="destacado">@Formato.Dinero(p.Moneda, Model.Resultado.Saldo)</dd></div> }
+                        <div><dt>Fecha</dt><dd>@p.Fecha</dd></div>
+                    </dl>
+                </div>
+            }
+            else if (Model.CodigoError is not null)
+            {
+                <div class="comprobante">
+                    <div class="circulo error">@Iconos.Svg("x")</div>
+                    <h3>Pago rechazado</h3>
+                    <p>@Model.MensajeError</p>
+                    <dl class="detalle"><div><dt>Codigo</dt><dd>@Model.CodigoError</dd></div></dl>
+                </div>
+            }
+            else
+            {
+                <div class="vacio">@Iconos.Svg("recibo")<strong>El comprobante aparecera aqui</strong>Identifique el comercio y registre el pago.</div>
+            }
+        </div>
+
+        <div class="tarjeta" style="padding:24px">
+            <h2 style="margin:0 0 14px;font-size:16px">Comercios con QR</h2>
+            <div class="comercios">
+            @foreach (var c in Model.Comercios)
+            {
+                <div class="comercio">
+                    <img src="@Url.Page("/PagoQr", "Imagen", new { codigo = c.Token })" alt="QR de @c.Nombre" width="120" height="120" />
+                    <strong>@c.Nombre</strong>
+                    <span class="secundario">@c.Moneda · cuenta @c.Cuenta</span>
+                    <a class="boton secundario" asp-page="/PagoQr" asp-route-codigo="@c.Contenido">Pagar a este comercio</a>
+                </div>
+            }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function () {
+    const btn = document.getElementById('btnCamara'), estado = document.getElementById('estadoCamara');
+    let lector = null;
+    btn.addEventListener('click', async function () {
+        if (lector) { await lector.stop(); lector = null; btn.textContent = 'Escanear con la camara'; return; }
+        if (!window.isSecureContext) {
+            estado.textContent = 'La camara solo funciona en HTTPS o localhost. Escriba el codigo.'; return;
+        }
+        if (typeof Html5Qrcode === 'undefined') { estado.textContent = 'No se pudo cargar el lector. Escriba el codigo.'; return; }
+        try {
+            lector = new Html5Qrcode('lector');
+            await lector.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, function (texto) {
+                window.location.href = '?Codigo=' + encodeURIComponent(texto);
+            });
+            btn.textContent = 'Detener camara'; estado.textContent = 'Apunte al codigo QR';
+        } catch (e) { lector = null; estado.textContent = 'No se pudo abrir la camara: ' + (e.message || e); }
+    });
+})();
+</script>
+}

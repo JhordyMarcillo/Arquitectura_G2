@@ -1,0 +1,37 @@
+@page
+@model PaginaPagos
+@{
+    ViewData["Title"] = "Mis pagos";
+    ViewData["Subtitulo"] = "Pagos realizados con codigo QR, del mas reciente al mas antiguo.";
+}
+<form method="get" class="tarjeta busqueda" style="margin-bottom:24px">
+    <div class="campo"><label for="cuenta">Filtrar por cuenta (opcional)</label>
+        <input id="cuenta" name="Cuenta" value="@Model.Cuenta" maxlength="8" pattern="\d{8}" title="8 digitos" /></div>
+    <button type="submit" class="boton primario">@Iconos.Svg("buscar") Consultar</button>
+</form>
+@if (Model.MensajeError is not null)
+{
+    <div class="alerta error">@Iconos.Svg("alerta") <span>@Model.MensajeError</span></div>
+}
+@if (Model.Pagos.Count == 0)
+{
+    <div class="tarjeta vacio">@Iconos.Svg("recibo")<strong>Todavia no hay pagos</strong>Los pagos con QR apareceran aqui.</div>
+}
+else
+{
+    <div class="tarjeta" style="padding:0;overflow:auto">
+        <table class="datos">
+            <thead><tr><th>Referencia</th><th>Fecha</th><th>Comercio</th><th>Cuenta origen</th><th>Cuenta comercio</th><th class="derecha">Importe</th><th>Estado</th></tr></thead>
+            <tbody>
+            @foreach (var p in Model.Pagos)
+            {
+                <tr>
+                    <td class="negrita">@p.Referencia</td><td>@p.Fecha</td><td>@p.Comercio</td><td>@p.CuentaOrigen</td><td>@p.CuentaDestino</td>
+                    <td class="derecha negrita">@ec.edu.monster.utilidades.Formato.Dinero(p.Moneda, p.Importe)</td>
+                    <td><span class="etiqueta-estado">@p.Estado</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

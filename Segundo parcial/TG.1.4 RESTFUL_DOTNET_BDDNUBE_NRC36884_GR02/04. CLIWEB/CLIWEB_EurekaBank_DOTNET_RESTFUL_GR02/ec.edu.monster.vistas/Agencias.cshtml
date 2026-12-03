@@ -1,0 +1,44 @@
+@page
+@model PaginaAgencias
+@{
+    ViewData["Title"] = "Agencias y rutas";
+    ViewData["Subtitulo"] = "Agencias desde SQL Server en la nube, mapa de OpenStreetMap y rutas de OSRM.";
+}
+@section Estilos {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="~/css/mapa.css" asp-append-version="true" />
+}
+<div class="mapa-layout">
+    <aside class="panel">
+        <section class="tarjeta">
+            <h2>1. Su ubicacion</h2>
+            <button type="button" class="boton primario ancho" id="btnUbicacion">Usar mi ubicacion</button>
+            <p class="apagado" id="estadoUbicacion">Tambien puede hacer clic en el mapa para fijar el punto de partida.</p>
+        </section>
+        <section class="tarjeta">
+            <h2>2. Agencia</h2>
+            <select id="selAgencia" aria-label="Agencia de destino"><option value="">Cargando agencias...</option></select>
+            <div id="detalleAgencia" class="detalle-agencia"></div>
+        </section>
+        <section class="tarjeta">
+            <h2>3. Rutas</h2>
+            <button type="button" class="boton primario ancho" id="btnRutas" disabled>Calcular rutas</button>
+            <div class="filtros" role="group" aria-label="Criterio de la mejor ruta">
+                <label><input type="radio" name="criterio" value="tiempo" checked /> Mas rapida</label>
+                <label><input type="radio" name="criterio" value="distancia" /> Mas corta</label>
+            </div>
+            <ol id="listaRutas" class="rutas"></ol>
+            <p class="apagado" id="estadoRutas"></p>
+        </section>
+    </aside>
+    <section class="tarjeta mapa-contenedor"><div id="mapa" aria-label="Mapa de agencias"></div></section>
+</div>
+<section class="tarjeta" id="seccionIndicaciones" style="margin-top:20px" hidden>
+    <h2 style="margin:0 0 12px;font-size:16px">Indicaciones de la ruta seleccionada</h2>
+    <ol id="indicaciones" class="indicaciones"></ol>
+</section>
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>window.URL_AGENCIAS = '@Url.Page("/Agencias", "AgenciasJson")'; window.URL_RUTAS = '@Url.Page("/Agencias", "RutasJson")';</script>
+    <script src="~/js/mapa.js" asp-append-version="true"></script>
+}

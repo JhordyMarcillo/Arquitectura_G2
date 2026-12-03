@@ -1,0 +1,340 @@
+{
+ "base": "http://localhost:5080/api/eurekabank",
+ "total": 37,
+ "correctas": 37,
+ "resultados": [
+  {
+   "caso": "Login con credenciales correctas",
+   "peticion": "POST /login",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "Sesion iniciada correctamente",
+   "ok": true,
+   "ms": 3414
+  },
+  {
+   "caso": "Login con clave incorrecta",
+   "peticion": "POST /login",
+   "esperado": "401 AUTH-003",
+   "obtenido": "401 AUTH-003",
+   "mensaje": "Usuario o clave incorrectos",
+   "ok": true,
+   "ms": 2195
+  },
+  {
+   "caso": "Consulta sin token",
+   "peticion": "GET /cuentas",
+   "esperado": "401 AUTH-001",
+   "obtenido": "401 AUTH-001",
+   "mensaje": "Token invalido o ausente",
+   "ok": true,
+   "ms": 2060
+  },
+  {
+   "caso": "Consulta con token inventado",
+   "peticion": "GET /agencias",
+   "esperado": "401 AUTH-001",
+   "obtenido": "401 AUTH-001",
+   "mensaje": "Token invalido o ausente",
+   "ok": true,
+   "ms": 2060
+  },
+  {
+   "caso": "Listar cuentas",
+   "peticion": "GET /cuentas",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "8 cuentas",
+   "ok": true,
+   "ms": 2177
+  },
+  {
+   "caso": "Movimientos de una cuenta",
+   "peticion": "GET /cuentas/00100001/movimientos",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "9 movimientos, saldo 6878.0",
+   "ok": true,
+   "ms": 2292
+  },
+  {
+   "caso": "Movimientos de cuenta inexistente",
+   "peticion": "GET /cuentas/99999999/movimientos",
+   "esperado": "404 CTA-001",
+   "obtenido": "404 CTA-001",
+   "mensaje": "La cuenta 99999999 no existe",
+   "ok": true,
+   "ms": 2184
+  },
+  {
+   "caso": "Deposito de 10",
+   "peticion": "POST /depositos",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "saldo 6886.0",
+   "ok": true,
+   "ms": 2754
+  },
+  {
+   "caso": "Retiro con clave incorrecta",
+   "peticion": "POST /retiros",
+   "esperado": "401 CTA-003",
+   "obtenido": "401 CTA-003",
+   "mensaje": "Clave de la cuenta incorrecta",
+   "ok": true,
+   "ms": 2390
+  },
+  {
+   "caso": "Retiro con saldo insuficiente",
+   "peticion": "POST /retiros",
+   "esperado": "409 CTA-004",
+   "obtenido": "409 CTA-004",
+   "mensaje": "Saldo insuficiente: disponible 6886.00, requerido 100001.00 (incluye costo de 2.00)",
+   "ok": true,
+   "ms": 2329
+  },
+  {
+   "caso": "Retiro de 5",
+   "peticion": "POST /retiros",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "saldo 6879.0",
+   "ok": true,
+   "ms": 2812
+  },
+  {
+   "caso": "Transferencia entre monedas distintas",
+   "peticion": "POST /transferencias",
+   "esperado": "409 CTA-005",
+   "obtenido": "409 CTA-005",
+   "mensaje": "Las cuentas deben ser de la misma moneda",
+   "ok": true,
+   "ms": 2991
+  },
+  {
+   "caso": "Transferencia de 3",
+   "peticion": "POST /transferencias",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "saldo origen 6874.0",
+   "ok": true,
+   "ms": 3512
+  },
+  {
+   "caso": "Monedas disponibles",
+   "peticion": "GET /conversion/monedas",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "PEN, USD, EUR, GBP, JPY, CAD, MXN, COP, BRL, CHF, CNY",
+   "ok": true,
+   "ms": 2033
+  },
+  {
+   "caso": "Tasa USD a PEN",
+   "peticion": "GET /conversion/tasa?de=USD&a=PEN",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "1 USD = 3.4715 PEN (2026-12-01)",
+   "ok": true,
+   "ms": 2743
+  },
+  {
+   "caso": "Convertir 100 USD a EUR",
+   "peticion": "POST /conversion",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "100 USD = 91.69 EUR",
+   "ok": true,
+   "ms": 2076
+  },
+  {
+   "caso": "Convertir el saldo de una cuenta",
+   "peticion": "GET /cuentas/00100002/conversion?a=PEN",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "4473.9 USD = 15531.14 PEN",
+   "ok": true,
+   "ms": 2219
+  },
+  {
+   "caso": "Moneda no soportada",
+   "peticion": "GET /conversion/tasa?de=XXX&a=PEN",
+   "esperado": "400 DATA-001",
+   "obtenido": "400 DATA-001",
+   "mensaje": "Moneda no soportada: 'XXX'. Use una de: PEN, USD, EUR, GBP, JPY, CAD, MXN, COP, BRL, CHF, CNY",
+   "ok": true,
+   "ms": 2063
+  },
+  {
+   "caso": "Monto negativo",
+   "peticion": "POST /conversion",
+   "esperado": "400 DATA-001",
+   "obtenido": "400 DATA-001",
+   "mensaje": "El importe debe ser mayor a cero",
+   "ok": true,
+   "ms": 2061
+  },
+  {
+   "caso": "Listar comercios",
+   "peticion": "GET /comercios",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "Supermercado Los Andes, Supermercado TuMonster",
+   "ok": true,
+   "ms": 2382
+  },
+  {
+   "caso": "Identificar comercio por QR",
+   "peticion": "GET /qr/a3f15d8e-9a21-4e72-8d51-3c7f6b2a91d0",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "Supermercado Los Andes",
+   "ok": true,
+   "ms": 2255
+  },
+  {
+   "caso": "Imagen PNG del QR",
+   "peticion": "GET /qr/a3f15d8e-9a21-4e72-8d51-3c7f6b2a91d0/imagen",
+   "esperado": "200",
+   "obtenido": "200 image/png",
+   "mensaje": "478 bytes image/png",
+   "ok": true,
+   "ms": 2454
+  },
+  {
+   "caso": "QR mal formado",
+   "peticion": "GET /qr/abc",
+   "esperado": "400 QR-002",
+   "obtenido": "400 QR-002",
+   "mensaje": "El codigo QR no tiene un formato valido",
+   "ok": true,
+   "ms": 2068
+  },
+  {
+   "caso": "QR inexistente",
+   "peticion": "GET /qr/11111111-1111-1111-1111-111111111111",
+   "esperado": "404 QR-001",
+   "obtenido": "404 QR-001",
+   "mensaje": "El codigo QR no pertenece a ningun comercio activo",
+   "ok": true,
+   "ms": 2155
+  },
+  {
+   "caso": "Pago con QR de 25.50 (dolares)",
+   "peticion": "POST /pagos/qr",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "PQR-20261201215627-3544 saldo 4447.8",
+   "ok": true,
+   "ms": 4216
+  },
+  {
+   "caso": "Reenvio con la misma clave (idempotencia)",
+   "peticion": "POST /pagos/qr",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "repetido=True PQR-20261201215627-3544",
+   "ok": true,
+   "ms": 2471
+  },
+  {
+   "caso": "Pago a comercio en otra moneda",
+   "peticion": "POST /pagos/qr",
+   "esperado": "409 CTA-005",
+   "obtenido": "409 CTA-005",
+   "mensaje": "El comercio cobra en Dolares y la cuenta 00100001 es en Soles. Pague con una cuenta en Dolares",
+   "ok": true,
+   "ms": 2665
+  },
+  {
+   "caso": "Pago con clave de cuenta incorrecta",
+   "peticion": "POST /pagos/qr",
+   "esperado": "401 CTA-003",
+   "obtenido": "401 CTA-003",
+   "mensaje": "Clave de la cuenta incorrecta",
+   "ok": true,
+   "ms": 2661
+  },
+  {
+   "caso": "Pago con saldo insuficiente",
+   "peticion": "POST /pagos/qr",
+   "esperado": "409 CTA-004",
+   "obtenido": "409 CTA-004",
+   "mensaje": "Saldo insuficiente: disponible 4447.80, requerido 9000.60 (incluye costo de 0.60)",
+   "ok": true,
+   "ms": 2637
+  },
+  {
+   "caso": "Pago con importe cero",
+   "peticion": "POST /pagos/qr",
+   "esperado": "400 DATA-001",
+   "obtenido": "400 DATA-001",
+   "mensaje": "El importe debe ser mayor a cero",
+   "ok": true,
+   "ms": 2056
+  },
+  {
+   "caso": "Historial de pagos de una cuenta",
+   "peticion": "GET /pagos?cuenta=00100002",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "2 pago(s)",
+   "ok": true,
+   "ms": 2197
+  },
+  {
+   "caso": "Comprobante por referencia",
+   "peticion": "GET /pagos/PQR-20261201215627-3544",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "Supermercado Los Andes 25.5",
+   "ok": true,
+   "ms": 2152
+  },
+  {
+   "caso": "Comprobante inexistente",
+   "peticion": "GET /pagos/PQR-0",
+   "esperado": "404 QR-003",
+   "obtenido": "404 QR-003",
+   "mensaje": "El pago PQR-0 no existe",
+   "ok": true,
+   "ms": 2164
+  },
+  {
+   "caso": "Listar agencias activas",
+   "peticion": "GET /agencias",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "5 agencias: AGE001, AGE002, AGE003, AGE004, AGE005",
+   "ok": true,
+   "ms": 2165
+  },
+  {
+   "caso": "Rutas hasta la agencia AGE001",
+   "peticion": "GET /agencias/AGE001/rutas?latitud=-0.2105&longitud=-78.4912",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "3 rutas; mas rapida: [1], mas corta: [1]",
+   "ok": true,
+   "ms": 4318
+  },
+  {
+   "caso": "Rutas a una agencia inactiva",
+   "peticion": "GET /agencias/AGE006/rutas?latitud=-0.2&longitud=-78.4",
+   "esperado": "404 AGE-001",
+   "obtenido": "404 AGE-001",
+   "mensaje": "La agencia AGE006 no existe o esta inactiva",
+   "ok": true,
+   "ms": 2167
+  },
+  {
+   "caso": "Coordenadas de origen invalidas",
+   "peticion": "GET /agencias/AGE001/rutas?latitud=200&longitud=0",
+   "esperado": "400 DATA-001",
+   "obtenido": "400 DATA-001",
+   "mensaje": "Las coordenadas de origen no son validas",
+   "ok": true,
+   "ms": 2059
+  }
+ ]
+}

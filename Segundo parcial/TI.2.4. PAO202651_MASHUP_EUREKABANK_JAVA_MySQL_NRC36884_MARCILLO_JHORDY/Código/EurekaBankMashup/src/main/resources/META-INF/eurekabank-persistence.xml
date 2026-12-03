@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd"
+             version="3.1">
+    <persistence-unit name="EurekaBankPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <!-- Parte 1 -->
+        <class>com.eurekabank.model.Cliente</class>
+        <class>com.eurekabank.model.Usuario</class>
+        <class>com.eurekabank.model.Cuenta</class>
+        <class>com.eurekabank.model.Movimiento</class>
+        <!-- Parte 2: pagos QR -->
+        <class>com.eurekabank.model.Establecimiento</class>
+        <class>com.eurekabank.model.CodigoQR</class>
+        <class>com.eurekabank.model.Pago</class>
+        <!-- Parte 3: agencias -->
+        <class>com.eurekabank.model.Agencia</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <!-- Valores por defecto (MySQL local). Para AWS RDS se sobrescriben con las
+                 variables de entorno DB_URL, DB_USER y DB_PASSWORD (ver JpaUtil). -->
+            <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+            <property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:mysql://localhost:3306/eurekabank_db?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC"/>
+            <property name="jakarta.persistence.jdbc.user" value="eureka_app"/>
+            <property name="jakarta.persistence.jdbc.password" value="CAMBIAR"/>
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+            <property name="hibernate.show_sql" value="false"/>
+            <property name="hibernate.format_sql" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>

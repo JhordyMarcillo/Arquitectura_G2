@@ -1,0 +1,29 @@
+<UserControl x:Class="ec.edu.monster.vistas.PaginaPagos"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Border Style="{StaticResource Tarjeta}" Padding="20" Margin="0,0,0,24">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Consultar" Style="{StaticResource BotonPrimario}" Margin="12,0,0,0" Click="Consultar_Click" IsDefault="True" />
+                <StackPanel>
+                    <TextBlock Text="FILTRAR POR CUENTA (OPCIONAL)" Style="{StaticResource TextoEtiqueta}" />
+                    <TextBox x:Name="CampoCuenta" MaxLength="8" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Style="{StaticResource Tarjeta}" Padding="0">
+            <DataGrid x:Name="Tabla" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" CanUserAddRows="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="REFERENCIA" Binding="{Binding Referencia}" Width="2*" />
+                    <DataGridTextColumn Header="FECHA" Binding="{Binding Fecha}" Width="1.5*" />
+                    <DataGridTextColumn Header="COMERCIO" Binding="{Binding Comercio}" Width="2*" />
+                    <DataGridTextColumn Header="ORIGEN" Binding="{Binding CuentaOrigen}" Width="*" />
+                    <DataGridTextColumn Header="IMPORTE" Binding="{Binding Importe, StringFormat=N2}" Width="*" />
+                    <DataGridTextColumn Header="MONEDA" Binding="{Binding Moneda}" Width="*" />
+                    <DataGridTextColumn Header="ESTADO" Binding="{Binding Estado}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+        <TextBlock x:Name="TextoVacio" Style="{StaticResource TextoSubtitulo}" Margin="0,16,0,0" HorizontalAlignment="Center" />
+    </StackPanel>
+</UserControl>

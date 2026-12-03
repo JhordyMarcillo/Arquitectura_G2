@@ -1,0 +1,141 @@
+:root {
+    --azul: #1a3260;
+    --azul-2: #24427d;
+    --verde: #1f8a4c;
+    --rojo: #c1242a;
+    --celeste: #4590b8;
+    --fondo: #eef2f7;
+    --tinta: #1c2330;
+    --apagado: #6b7a90;
+    --borde: #dbe3ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--tinta);
+    background: var(--fondo);
+}
+
+a { color: var(--azul-2); }
+
+/* ---------- Barra superior ---------- */
+.barra {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 12px 32px;
+    background: var(--azul);
+    color: #fff;
+}
+.marca { color: #fff; text-decoration: none; font-weight: 700; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+.marca small { font-weight: 400; opacity: .75; font-size: 13px; }
+.logo {
+    display: inline-grid; place-items: center;
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--celeste); color: #fff; font-weight: 800;
+}
+.logo.grande { width: 64px; height: 64px; font-size: 32px; border-radius: 16px; }
+.barra nav { display: flex; gap: 4px; flex: 1; }
+.barra nav a { color: #cfd9e6; text-decoration: none; padding: 8px 14px; border-radius: 6px; }
+.barra nav a:hover, .barra nav a.activo { background: var(--azul-2); color: #fff; }
+.usuario { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.usuario form { margin: 0; }
+
+/* ---------- Contenido ---------- */
+.contenido { max-width: 1100px; margin: 0 auto; padding: 28px 32px 48px; }
+h1 { margin: 0 0 4px; color: var(--azul); }
+h2 { margin: 0 0 14px; font-size: 18px; color: var(--azul); }
+h3 { margin: 0 0 8px; font-size: 15px; color: var(--apagado); font-weight: 600; }
+.sub { margin: 0 0 22px; color: var(--apagado); }
+.apagado { color: var(--apagado); }
+
+.tarjeta {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(20, 40, 80, .05);
+}
+.resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 4px; }
+.destacado { border-left: 4px solid var(--azul); }
+.externo { border-left: 4px solid var(--verde); }
+.monto { font-size: 26px; font-weight: 700; margin: 4px 0 6px; color: var(--azul); }
+.monto.apagado { color: var(--apagado); font-size: 20px; }
+
+/* ---------- Tablas ---------- */
+.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabla th { text-align: left; color: var(--apagado); font-weight: 600; border-bottom: 2px solid var(--borde); padding: 8px 10px; }
+.tabla td { border-bottom: 1px solid var(--borde); padding: 9px 10px; }
+.num { text-align: right; white-space: nowrap; }
+.positivo { color: var(--verde); font-weight: 600; }
+.negativo { color: var(--rojo); font-weight: 600; }
+.estado { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+.estado.ok { background: #e3f4ea; color: var(--verde); }
+.estado.off { background: #fbe4e5; color: var(--rojo); }
+
+/* ---------- Formularios ---------- */
+label { display: block; font-size: 14px; color: var(--apagado); margin-bottom: 12px; }
+input, select {
+    display: block; width: 100%; margin-top: 6px;
+    padding: 10px 12px; font-size: 15px;
+    border: 1px solid var(--borde); border-radius: 6px; background: #fff; color: var(--tinta);
+}
+input:focus, select:focus { outline: 2px solid var(--celeste); border-color: var(--celeste); }
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.boton {
+    display: inline-block; border: 0; cursor: pointer;
+    padding: 10px 18px; border-radius: 6px; font-size: 15px; font-weight: 600;
+    background: var(--azul); color: #fff;
+}
+.boton:hover { background: var(--azul-2); }
+.boton-secundario { background: #fff; color: var(--azul); border: 1px solid var(--azul); }
+.boton-secundario:hover { background: #f2f5fa; }
+.boton-claro { background: transparent; color: #fff; border: 1px solid #7e98b7; padding: 6px 12px; font-size: 13px; }
+.boton-claro:hover { background: var(--azul-2); }
+.botones { display: flex; gap: 10px; }
+
+.cuentas { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.cuenta header { display: flex; justify-content: space-between; align-items: flex-start; }
+.operacion { margin-top: 8px; }
+.enlace { display: inline-block; margin-top: 10px; font-size: 14px; }
+.dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.resultado { border-left: 4px solid var(--verde); }
+
+/* ---------- Avisos ---------- */
+.aviso { padding: 12px 16px; border-radius: 8px; margin: 0 0 16px; font-size: 14px; }
+.barra + .aviso { max-width: 1036px; margin: 18px auto 0; }
+.aviso-exito { background: #e3f4ea; color: #155c34; border: 1px solid #b8e0c7; }
+.aviso-error { background: #fbe4e5; color: #8a1a1f; border: 1px solid #f1bcbf; }
+
+/* ---------- Login ---------- */
+.pagina-login { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(135deg, var(--azul) 0%, var(--azul-2) 60%, var(--celeste) 100%); }
+.login-container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; width: min(860px, 92vw); }
+.login-marca { color: #fff; }
+.login-marca h1 { color: #fff; font-size: 40px; margin: 14px 0 6px; }
+.login-marca p { color: #cfd9e6; }
+.login-form { padding: 30px; }
+.login-form .boton { width: 100%; margin-top: 6px; }
+.nota { font-size: 12px; color: var(--apagado); text-align: center; margin: 14px 0 0; }
+
+@media (max-width: 760px) {
+    .barra { flex-wrap: wrap; padding: 12px 16px; }
+    .contenido { padding: 20px 16px; }
+    .resumen, .dos-columnas, .login-container { grid-template-columns: 1fr; }
+}
+
+/* ---------- Parte 2: pagos QR ---------- */
+.estrecho { max-width: 720px; }
+.lector-qr { width: 100%; min-height: 40px; margin-bottom: 12px; border-radius: 8px; overflow: hidden; }
+.comercio { border-left: 4px solid var(--celeste); }
+.qr { text-align: center; }
+.qr img { display: block; margin: 8px auto; border: 1px solid var(--borde); border-radius: 8px; }
+.qr code { display: block; font-size: 11px; color: var(--apagado); word-break: break-all; margin-bottom: 12px; }
+.comprobante { text-align: center; }
+.comprobante .tabla th { width: 45%; }
+.comprobante .botones { justify-content: center; margin-top: 12px; }
+.sello { width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; background: #e3f4ea; color: var(--verde); font-size: 34px; display: grid; place-items: center; }
+@media print { .barra, .no-imprimir { display: none; } body { background: #fff; } }

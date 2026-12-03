@@ -1,0 +1,124 @@
+{
+ "base": "http://localhost:9180/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank",
+ "total": 13,
+ "correctas": 13,
+ "resultados": [
+  {
+   "caso": "Login con credenciales correctas",
+   "peticion": "POST /login",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "Sesion iniciada correctamente",
+   "ok": true,
+   "ms": 2592
+  },
+  {
+   "caso": "Login con clave incorrecta",
+   "peticion": "POST /login",
+   "esperado": "401 AUTH-003",
+   "obtenido": "401 AUTH-003",
+   "mensaje": "Usuario o clave incorrectos",
+   "ok": true,
+   "ms": 870
+  },
+  {
+   "caso": "Consulta sin token",
+   "peticion": "GET /cuentas",
+   "esperado": "401 AUTH-001",
+   "obtenido": "401 AUTH-001",
+   "mensaje": "Token invalido o ausente",
+   "ok": true,
+   "ms": 10
+  },
+  {
+   "caso": "Consulta con token inventado",
+   "peticion": "GET /cuentas",
+   "esperado": "401 AUTH-001",
+   "obtenido": "401 AUTH-001",
+   "mensaje": "Token invalido o ausente",
+   "ok": true,
+   "ms": 16
+  },
+  {
+   "caso": "Listar cuentas",
+   "peticion": "GET /cuentas",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "6 cuentas",
+   "ok": true,
+   "ms": 910
+  },
+  {
+   "caso": "Movimientos de una cuenta",
+   "peticion": "GET /cuentas/00100001/movimientos",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "13 movimientos, saldo 6896.0",
+   "ok": true,
+   "ms": 1777
+  },
+  {
+   "caso": "Movimientos de cuenta inexistente",
+   "peticion": "GET /cuentas/99999999/movimientos",
+   "esperado": "404 CTA-001",
+   "obtenido": "404 CTA-001",
+   "mensaje": "La cuenta 99999999 no existe",
+   "ok": true,
+   "ms": 862
+  },
+  {
+   "caso": "Deposito de 10",
+   "peticion": "POST /depositos",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "saldo 6904.0",
+   "ok": true,
+   "ms": 1439
+  },
+  {
+   "caso": "Retiro con clave incorrecta",
+   "peticion": "POST /retiros",
+   "esperado": "401 CTA-003",
+   "obtenido": "401 CTA-003",
+   "mensaje": "Clave de la cuenta incorrecta",
+   "ok": true,
+   "ms": 1134
+  },
+  {
+   "caso": "Retiro con saldo insuficiente",
+   "peticion": "POST /retiros",
+   "esperado": "409 CTA-004",
+   "obtenido": "409 CTA-004",
+   "mensaje": "Saldo insuficiente: disponible 6904.00, requerido 100001.00 (incluye costo de 2.00)",
+   "ok": true,
+   "ms": 1112
+  },
+  {
+   "caso": "Retiro de 5",
+   "peticion": "POST /retiros",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "saldo 6897.0",
+   "ok": true,
+   "ms": 1376
+  },
+  {
+   "caso": "Transferencia entre monedas distintas",
+   "peticion": "POST /transferencias",
+   "esperado": "409 CTA-005",
+   "obtenido": "409 CTA-005",
+   "mensaje": "Las cuentas deben ser de la misma moneda",
+   "ok": true,
+   "ms": 1216
+  },
+  {
+   "caso": "Transferencia de 3",
+   "peticion": "POST /transferencias",
+   "esperado": "200 200",
+   "obtenido": "200 200",
+   "mensaje": "saldo origen 6892.0",
+   "ok": true,
+   "ms": 1702
+  }
+ ]
+}

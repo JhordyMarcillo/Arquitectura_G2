@@ -56,8 +56,18 @@ namespace ec.edu.monster.controladores
                 VistaConsola.Encabezado(subtitulo, servidor: servicio.UrlServidor);
                 VistaConsola.Titulo("Inicio de sesion");
 
-                servicio.UrlServidor = AnsiConsole.Prompt(new TextPrompt<string>("[grey]Servidor[/]")
-                        .DefaultValue(servicio.UrlServidor).ShowDefaultValue(true));
+                // Enter deja la actual; basta escribir la IP del servidor o la direccion completa
+                string servidor = AnsiConsole.Prompt(new TextPrompt<string>("[grey]Servidor (Enter o la IP)[/]")
+                        .DefaultValue(servicio.UrlServidor).ShowDefaultValue(true)).Trim();
+                if (servidor.StartsWith("http"))
+                {
+                    servicio.UrlServidor = servidor;
+                }
+                else if (System.Net.IPAddress.TryParse(servidor, out _))
+                {
+                    var direccion = new UriBuilder(servicio.UrlServidor) { Host = servidor };
+                    servicio.UrlServidor = direccion.Uri.ToString();
+                }
                 string usuario = AnsiConsole.Prompt(new TextPrompt<string>("Usuario"));
                 string clave = AnsiConsole.Prompt(new TextPrompt<string>("Clave").Secret());
 

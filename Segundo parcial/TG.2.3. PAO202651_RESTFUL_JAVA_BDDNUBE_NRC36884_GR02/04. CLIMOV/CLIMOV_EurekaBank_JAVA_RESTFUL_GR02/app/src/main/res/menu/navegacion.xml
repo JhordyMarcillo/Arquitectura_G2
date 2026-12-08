@@ -3,4 +3,6 @@
     <item android:id="@+id/menu_cuentas" android:icon="@drawable/ic_banco" android:title="Cuentas" />
     <item android:id="@+id/menu_movimientos" android:icon="@drawable/ic_historial" android:title="Movimientos" />
     <item android:id="@+id/menu_operar" android:icon="@drawable/ic_operar" android:title="Operar" />
+    <item android:id="@+id/menu_servicios" android:icon="@drawable/ic_operar" android:title="Servicios" />
+    <item android:id="@+id/menu_agencias" android:icon="@drawable/ic_banco" android:title="Agencias" />
 </menu>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ec.edu.monster.vistas.PaginaAgencias"
+             BackgroundColor="{StaticResource Fondo}">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,40,20,28">
+            <Label Text="Agencias y rutas" Style="{StaticResource Titulo}" />
+            <Label Text="Agencias desde SQL Server, mapa de OpenStreetMap y rutas de OSRM." Style="{StaticResource Secundario}" Margin="0,2,0,16" />
+
+            <Border Style="{StaticResource Tarjeta}" Padding="18">
+                <VerticalStackLayout>
+                    <Label Text="1. PUNTO DE PARTIDA" Style="{StaticResource Etiqueta}" />
+                    <Button Text="Usar mi ubicacion" Style="{StaticResource BotonSegmento}" BackgroundColor="#DBEAFE" Clicked="Ubicacion_Clicked" />
+                    <Label x:Name="TextoOrigen" Style="{StaticResource Secundario}" FontSize="12" Margin="0,6,0,10" Text="Se usa la Plaza Grande. Toque el mapa para cambiar el punto." />
+                    <Label Text="2. AGENCIA" Style="{StaticResource Etiqueta}" />
+                    <Picker x:Name="PickerAgencia" Title="Seleccione una agencia" SelectedIndexChanged="PickerAgencia_SelectedIndexChanged" />
+                    <Label x:Name="TextoAgencia" Style="{StaticResource Secundario}" FontSize="12" />
+                    <Button x:Name="BotonRutas" Text="3. Calcular rutas" Style="{StaticResource BotonPrimario}" Margin="0,12,0,0" Clicked="Rutas_Clicked" />
+                    <Label x:Name="TextoEstado" Style="{StaticResource Secundario}" FontSize="12" Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Tarjeta}" Padding="6" Margin="0,16,0,0">
+                <WebView x:Name="Mapa" HeightRequest="380" Navigating="Mapa_Navigating" Navigated="Mapa_Navigated" />
+            </Border>
+
+            <Border Style="{StaticResource Tarjeta}" Padding="18" Margin="0,16,0,0">
+                <VerticalStackLayout>
+                    <Label Text="RUTAS (toque una para verla)" Style="{StaticResource Etiqueta}" />
+                    <VerticalStackLayout x:Name="ListaRutas" />
+                    <Label Text="INDICACIONES" Style="{StaticResource Etiqueta}" Margin="0,12,0,0" />
+                    <Label x:Name="TextoIndicaciones" Style="{StaticResource Secundario}" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

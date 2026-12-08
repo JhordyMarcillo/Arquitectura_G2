@@ -1,0 +1,23 @@
+@model Cuenta
+@{ ViewData["Title"] = "Cuenta " + Model.NumeroCuenta; }
+<section class="tarjeta">
+    <p>@Model.Cliente!.NombreCompleto · @Model.Tipo · Saldo disponible <strong>@Model.Moneda @Model.Saldo.ToString("N2")</strong></p>
+    <form asp-action="Operar" asp-route-id="@Model.IdCuenta" method="post" class="en-linea">
+        <div class="campo"><label>Operacion</label><select name="tipo"><option value="DEPOSITO">Deposito</option><option value="RETIRO">Retiro</option></select></div>
+        <div class="campo"><label>Importe</label><input name="valor" type="number" step="0.01" min="0.01" required /></div>
+        <div class="campo"><label>Descripcion</label><input name="descripcion" maxlength="200" /></div>
+        <button class="boton primario">Registrar</button>
+    </form>
+</section>
+<section class="tarjeta">
+    <table class="datos">
+        <thead><tr><th>Fecha</th><th>Tipo</th><th>Descripcion</th><th class="derecha">Valor</th><th class="derecha">Saldo</th></tr></thead>
+        <tbody>
+        @foreach (var m in Model.Movimientos)
+        {
+            <tr><td>@m.Fecha.ToString("yyyy-MM-dd HH:mm")</td><td>@m.Tipo</td><td>@m.Descripcion</td>
+                <td class="derecha">@m.Valor.ToString("N2")</td><td class="derecha">@m.SaldoResultante.ToString("N2")</td></tr>
+        }
+        </tbody>
+    </table>
+</section>

@@ -7,6 +7,8 @@ namespace ec.edu.monster.modelos.utilidades.enums
         RETIRO,
         TRANSFERENCIA_INGRESO,
         TRANSFERENCIA_SALIDA,
-        COSTO_MOVIMIENTO
+        COSTO_MOVIMIENTO,
+        PAGO_QR_ENTRADA,
+        PAGO_QR_SALIDA
     }
 }

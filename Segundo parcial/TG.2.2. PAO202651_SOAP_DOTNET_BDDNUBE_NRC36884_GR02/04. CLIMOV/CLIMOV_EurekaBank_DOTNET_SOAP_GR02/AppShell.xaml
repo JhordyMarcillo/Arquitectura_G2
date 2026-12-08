@@ -15,5 +15,9 @@
                       ContentTemplate="{DataTemplate vistas:PaginaMovimientos}" />
         <ShellContent Title="Operar" Icon="icono_operar.png" Route="operar"
                       ContentTemplate="{DataTemplate vistas:PaginaOperaciones}" />
+        <ShellContent Title="Servicios" Icon="icono_servicios.png" Route="servicios"
+                      ContentTemplate="{DataTemplate vistas:PaginaServicios}" />
+        <ShellContent Title="Agencias" Icon="icono_mapa.png" Route="agencias"
+                      ContentTemplate="{DataTemplate vistas:PaginaAgencias}" />
     </TabBar>
 </Shell>

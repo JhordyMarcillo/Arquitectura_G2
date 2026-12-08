@@ -14,6 +14,8 @@ public final class TipoMovimientoMapper {
             case TRANSFERENCIA_INGRESO -> "008";
             case TRANSFERENCIA_SALIDA -> "009";
             case COSTO_MOVIMIENTO -> "010";
+            case PAGO_QR_ENTRADA -> "011";
+            case PAGO_QR_SALIDA -> "012";
         };
     }
 }

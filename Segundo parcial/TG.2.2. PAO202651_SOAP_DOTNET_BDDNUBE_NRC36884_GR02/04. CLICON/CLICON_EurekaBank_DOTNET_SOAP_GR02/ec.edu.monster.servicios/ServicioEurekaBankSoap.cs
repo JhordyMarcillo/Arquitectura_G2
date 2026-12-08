@@ -9,7 +9,7 @@ namespace ec.edu.monster.servicios
     /// </summary>
     public class ServicioEurekaBankSoap : IServicioEurekaBank
     {
-        public const string URL_POR_DEFECTO = "http://10.40.49.213:5090/WSEurekaBank.svc";
+        public const string URL_POR_DEFECTO = "http://localhost:5190/WSEurekaBank.svc";
 
         private string urlServidor = URL_POR_DEFECTO;
         private ChannelFactory<IWSEurekaBank>? fabrica;
@@ -79,6 +79,45 @@ namespace ec.edu.monster.servicios
         public Task<RespuestaOperacion> TransferirAsync(string cuentaOrigen, string claveOrigen, string cuentaDestino, decimal importe) =>
                 OperarAsync(canal => canal.RegistrarTransferenciaAsync(Token, cuentaOrigen, claveOrigen, cuentaDestino, importe));
 
+        // ------------------------------------------------------------------ funciones del Mashup
+
+        public async Task<RespuestaMonedas> ListarMonedasAsync() =>
+                Convertido<RespuestaMonedas>(await LlamarAsync(canal => canal.ListarMonedasAsync(Token)));
+
+        public async Task<RespuestaConversion> ConvertirAsync(string de, string a, decimal monto) =>
+                Convertido<RespuestaConversion>(await LlamarAsync(canal => canal.ConvertirAsync(Token, de, a, monto)));
+
+        public async Task<RespuestaConversion> ConvertirSaldoAsync(string cuenta, string a) =>
+                Convertido<RespuestaConversion>(await LlamarAsync(canal => canal.ConvertirSaldoAsync(Token, cuenta.Trim(), a)));
+
+        public async Task<RespuestaComercios> ListarComerciosAsync() =>
+                Convertido<RespuestaComercios>(await LlamarAsync(canal => canal.ListarComerciosAsync(Token)));
+
+        public async Task<RespuestaComercio> IdentificarQrAsync(string codigo) =>
+                Convertido<RespuestaComercio>(await LlamarAsync(canal => canal.IdentificarQrAsync(Token, codigo.Trim())));
+
+        public async Task<RespuestaPago> PagarConQrAsync(string codigo, string cuentaOrigen, string claveOrigen, decimal importe, string claveIdempotencia) =>
+                Convertido<RespuestaPago>(await LlamarAsync(canal => canal.PagarConQrAsync(Token, codigo, cuentaOrigen, claveOrigen, importe, claveIdempotencia)));
+
+        public async Task<RespuestaPagos> ListarPagosAsync(string? cuenta) =>
+                Convertido<RespuestaPagos>(await LlamarAsync(canal => canal.ListarPagosAsync(Token, cuenta?.Trim() ?? string.Empty)));
+
+        public async Task<RespuestaPago> ConsultarPagoAsync(string referencia) =>
+                Convertido<RespuestaPago>(await LlamarAsync(canal => canal.ConsultarPagoAsync(Token, referencia.Trim())));
+
+        public async Task<RespuestaAgencias> ListarAgenciasAsync() =>
+                Convertido<RespuestaAgencias>(await LlamarAsync(canal => canal.ListarAgenciasAsync(Token)));
+
+        public async Task<RespuestaRutas> ObtenerRutasAsync(string codigoAgencia, double latitud, double longitud) =>
+                Convertido<RespuestaRutas>(await LlamarAsync(canal => canal.ObtenerRutasAsync(Token, codigoAgencia.Trim(), latitud, longitud)));
+
+        public async Task<byte[]> ObtenerImagenQrAsync(string codigo) =>
+                (await LlamarAsync(canal => canal.ObtenerImagenQrAsync(Token, codigo.Trim()))).Imagen;
+
+        /// <summary>El mensaje SOAP y el modelo de las vistas tienen las mismas propiedades.</summary>
+        private static T Convertido<T>(object mensaje) =>
+                System.Text.Json.JsonSerializer.Deserialize<T>(System.Text.Json.JsonSerializer.Serialize(mensaje, mensaje.GetType()))!;
+
         // ------------------------------------------------------------------ comunicacion
 
         private string Token => Sesion?.Token ?? string.Empty;
@@ -133,9 +172,9 @@ namespace ec.edu.monster.servicios
                 BasicHttpBinding enlace = new()
                 {
                     MaxReceivedMessageSize = 4 * 1024 * 1024,
-                    SendTimeout = TimeSpan.FromSeconds(15),
-                    ReceiveTimeout = TimeSpan.FromSeconds(15),
-                    OpenTimeout = TimeSpan.FromSeconds(15)
+                    SendTimeout = TimeSpan.FromSeconds(60),
+                    ReceiveTimeout = TimeSpan.FromSeconds(60),
+                    OpenTimeout = TimeSpan.FromSeconds(60)
                 };
                 fabrica = new ChannelFactory<IWSEurekaBank>(enlace, new EndpointAddress(UrlServidor));
             }

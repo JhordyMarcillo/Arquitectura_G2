@@ -1,0 +1,11 @@
+@model List<Establecimiento>
+@{ ViewData["Title"] = "Cobrar con QR"; }
+<section class="tarjeta">
+    <form asp-action="Generar" method="post" class="en-linea">
+        <div class="campo"><label>Establecimiento</label><select name="idEstablecimiento">
+            @foreach (var e in Model) { <option value="@e.IdEstablecimiento">@e.NombreComercial</option> }
+        </select></div>
+        <div class="campo"><label>Importe (USD)</label><input name="importe" type="number" step="0.01" min="0.01" required /></div>
+        <button class="boton primario">Generar QR</button>
+    </form>
+</section>

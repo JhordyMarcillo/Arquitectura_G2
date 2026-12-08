@@ -3,6 +3,15 @@ package ec.edu.monster.servicios;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import ec.edu.monster.modelos.ExcepcionServicio;
+import ec.edu.monster.modelos.Punto;
+import ec.edu.monster.modelos.RespuestaAgencias;
+import ec.edu.monster.modelos.RespuestaComercio;
+import ec.edu.monster.modelos.RespuestaComercios;
+import ec.edu.monster.modelos.RespuestaConversion;
+import ec.edu.monster.modelos.RespuestaMonedas;
+import ec.edu.monster.modelos.RespuestaPago;
+import ec.edu.monster.modelos.RespuestaPagos;
+import ec.edu.monster.modelos.RespuestaRutas;
 import ec.edu.monster.modelos.Respuesta;
 import ec.edu.monster.modelos.RespuestaAutenticacion;
 import ec.edu.monster.modelos.RespuestaCuentas;
@@ -28,10 +37,16 @@ import java.nio.charset.StandardCharsets;
  */
 public class ServicioEurekaBankRest implements IServicioEurekaBank {
 
-    public static final String URL_POR_DEFECTO = "http://10.40.49.213:8080/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank";
-    private static final int TIEMPO_ESPERA_MS = 15000;
+    public static final String URL_POR_DEFECTO = "http://localhost:9180/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank";
+    private static final int TIEMPO_ESPERA_MS = 60000;
 
-    private final Gson gson = new Gson();
+    private final Gson gson = new com.google.gson.GsonBuilder()
+            .registerTypeAdapter(Punto.class, (com.google.gson.JsonDeserializer<Punto>) (json, tipo, contexto) -> {
+                Punto punto = new Punto();
+                punto.latitud = json.getAsJsonArray().get(0).getAsDouble();
+                punto.longitud = json.getAsJsonArray().get(1).getAsDouble();
+                return punto;
+            }).create();
     private String urlServidor = URL_POR_DEFECTO;
     private RespuestaAutenticacion sesion;
 
@@ -112,6 +127,99 @@ public class ServicioEurekaBankRest implements IServicioEurekaBank {
         solicitud.setCuentaDestino(cuentaDestino);
         solicitud.setImporte(importe);
         return enviar("POST", "/transferencias", solicitud, RespuestaOperacion.class);
+    }
+
+    // ------------------------------------------------------------------ funciones del Mashup
+
+    @Override
+    public RespuestaMonedas listarMonedas() throws ExcepcionServicio {
+        return enviar("GET", "/conversion/monedas", null, RespuestaMonedas.class);
+    }
+
+    @Override
+    public RespuestaConversion convertir(String de, String a, BigDecimal monto) throws ExcepcionServicio {
+        return enviar("POST", "/conversion", mapa("de", de, "a", a, "monto", monto), RespuestaConversion.class);
+    }
+
+    @Override
+    public RespuestaConversion convertirSaldo(String cuenta, String a) throws ExcepcionServicio {
+        return enviar("GET", "/cuentas/" + codificar(cuenta) + "/conversion?a=" + codificar(a), null, RespuestaConversion.class);
+    }
+
+    @Override
+    public RespuestaComercios listarComercios() throws ExcepcionServicio {
+        return enviar("GET", "/comercios", null, RespuestaComercios.class);
+    }
+
+    @Override
+    public RespuestaComercio identificarQr(String codigo) throws ExcepcionServicio {
+        return enviar("GET", "/qr/" + codificar(codigo), null, RespuestaComercio.class);
+    }
+
+    @Override
+    public RespuestaPago pagarConQr(String codigo, String cuentaOrigen, String claveOrigen, BigDecimal importe,
+            String claveIdempotencia) throws ExcepcionServicio {
+        return enviar("POST", "/pagos/qr", mapa("codigo", codigo, "cuentaOrigen", cuentaOrigen, "claveOrigen", claveOrigen,
+                "importe", importe, "claveIdempotencia", claveIdempotencia), RespuestaPago.class);
+    }
+
+    @Override
+    public RespuestaPagos listarPagos(String cuenta) throws ExcepcionServicio {
+        String filtro = cuenta == null || cuenta.trim().isEmpty() ? "" : "?cuenta=" + codificar(cuenta);
+        return enviar("GET", "/pagos" + filtro, null, RespuestaPagos.class);
+    }
+
+    @Override
+    public RespuestaAgencias listarAgencias() throws ExcepcionServicio {
+        return enviar("GET", "/agencias", null, RespuestaAgencias.class);
+    }
+
+    @Override
+    public RespuestaRutas calcularRutas(String codigoAgencia, double latitud, double longitud) throws ExcepcionServicio {
+        return enviar("GET", "/agencias/" + codificar(codigoAgencia) + "/rutas?latitud=" + latitud + "&longitud=" + longitud,
+                null, RespuestaRutas.class);
+    }
+
+    @Override
+    public byte[] imagenQr(String codigo) throws ExcepcionServicio {
+        try {
+            HttpURLConnection conexion = (HttpURLConnection) new URL(urlServidor + "/qr/" + codificar(codigo) + "/imagen").openConnection();
+            conexion.setConnectTimeout(TIEMPO_ESPERA_MS);
+            conexion.setReadTimeout(TIEMPO_ESPERA_MS);
+            if (sesion != null) {
+                conexion.setRequestProperty("Authorization", "Bearer " + sesion.getToken());
+            }
+            if (conexion.getResponseCode() != 200) {
+                throw new ExcepcionServicio("QR-001", "No se pudo obtener la imagen del codigo QR");
+            }
+            try (InputStream flujo = conexion.getInputStream()) {
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                byte[] bloque = new byte[4096];
+                int leidos;
+                while ((leidos = flujo.read(bloque)) != -1) {
+                    bytes.write(bloque, 0, leidos);
+                }
+                return bytes.toByteArray();
+            }
+        } catch (IOException e) {
+            throw new ExcepcionServicio(ExcepcionServicio.SIN_CONEXION, "No se pudo conectar con el servidor " + urlServidor, e);
+        }
+    }
+
+    private static String codificar(String texto) {
+        try {
+            return URLEncoder.encode(texto.trim(), "UTF-8").replace("+", "%20");
+        } catch (java.io.UnsupportedEncodingException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static java.util.Map<String, Object> mapa(Object... pares) {
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < pares.length; i += 2) {
+            m.put((String) pares[i], pares[i + 1]);
+        }
+        return m;
     }
 
     // ------------------------------------------------------------------ comunicacion

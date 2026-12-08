@@ -1,0 +1,26 @@
+@model SolicitudPagoQR
+@{ ViewData["Title"] = "Confirmar pago"; List<Cuenta> cuentas = ViewBag.Cuentas; }
+<section class="tarjeta">
+    <h2>@Model.Establecimiento!.NombreComercial</h2>
+    <p>@Model.Establecimiento.Direccion</p>
+    <h2>@Model.Moneda @Model.Importe.ToString("N2")</h2>
+    @if (Model.Estado != "PENDIENTE")
+    {
+        <div class="alerta aviso">Este cobro esta en estado @Model.Estado: ya no se puede pagar.</div>
+    }
+    else if (cuentas.Count == 0)
+    {
+        <div class="alerta aviso">Su usuario no tiene cuentas para pagar.</div>
+    }
+    else
+    {
+        <form asp-action="Confirmar" asp-route-id="" method="post">
+            <input type="hidden" name="token" value="@Model.Token" />
+            <input type="hidden" name="idempotencia" value="@ViewBag.Idempotencia" />
+            <div class="campo"><label>Pagar desde</label><select name="idCuenta">
+                @foreach (var c in cuentas) { <option value="@c.IdCuenta">@c.NumeroCuenta · saldo @c.Saldo.ToString("N2")</option> }
+            </select></div>
+            <button class="boton primario ancho">Confirmar pago</button>
+        </form>
+    }
+</section>

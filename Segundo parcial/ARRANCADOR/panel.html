@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel Unidad 2 · EurekaBank GR02</title>
+<style>
+  body { margin: 0; font: 14px "Segoe UI", sans-serif; background: #f1f5f9; color: #0f172a; }
+  header { background: #0f172a; color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; }
+  main { padding: 20px 28px; max-width: 1200px; margin: auto; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .tarjeta { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
+  h2 { margin: 0 0 10px; font-size: 16px; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 8px 12px; margin: 3px 2px; background: #dbeafe; color: #1e3a8a; cursor: pointer; }
+  button.principal { background: #1d4ed8; color: #fff; }
+  button.peligro { background: #fee2e2; color: #991b1b; }
+  button:disabled { opacity: .5; cursor: wait; }
+  input { font: inherit; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; margin-right: 6px; }
+  .verde { background: #059669; } .ambar { background: #d97706; }
+  code { background: #f1f5f9; padding: 2px 5px; border-radius: 5px; word-break: break-all; display: inline-block; margin: 2px 0; }
+  #aviso { position: sticky; top: 0; background: #fef3c7; padding: 10px 28px; display: none; }
+  table { width: 100%; border-collapse: collapse; } td { border-bottom: 1px solid #e2e8f0; padding: 4px 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>EurekaBank GR02 · Unidad 2</h1>
+  <div>
+    <button class="principal" data-a="levantar_todo">Levantar todo</button>
+    <button class="peligro" data-a="apagar_todo">Apagar todo</button>
+  </div>
+</header>
+<div id="aviso"></div>
+<main>
+  <div class="rejilla" id="bases"></div>
+  <div class="rejilla" id="trabajos"></div>
+  <div class="rejilla">
+    <section class="tarjeta">
+      <h2>Compañeros en la misma red</h2>
+      <p>Usan <b>su servidor</b>; no necesitan acceso a la base. La IP de este equipo es <code id="ipLocal"></code>.</p>
+      <div id="urls"></div>
+      <p>Una sola vez, en PowerShell <b>como administrador</b>, para abrir el firewall solo a la red local:</p>
+      <code>New-NetFirewallRule -DisplayName "EurekaBank Unidad 2" -Direction Inbound -Protocol TCP -LocalPort 9180,5080,5090,5190,5290 -Action Allow -RemoteAddress LocalSubnet</code>
+    </section>
+    <section class="tarjeta">
+      <h2>Acceso a las bases (solo si levantan su propio servidor)</h2>
+      <p>Su IP pública: <code id="ipPublica"></code></p>
+      <input id="nombre" placeholder="Nombre">
+      <input id="ip" placeholder="IP pública del compañero">
+      <button class="principal" id="agregar">Autorizar</button>
+      <button class="peligro" data-a="quitar_ips">Quitar las del panel</button>
+      <table id="reglas"></table>
+    </section>
+  </div>
+</main>
+<script>
+const TOKEN = '__TOKEN__';
+const $ = id => document.getElementById(id);
+const esc = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
+
+function avisar(texto) { $('aviso').textContent = texto; $('aviso').style.display = 'block'; }
+
+async function ordenar(accion, objetivo, extra, boton) {
+  if (boton) boton.disabled = true;
+  avisar('Trabajando…');
+  try {
+    const r = await fetch('/', { method: 'POST', headers: { 'X-Panel': TOKEN }, body: JSON.stringify({ accion, objetivo, ...extra }) });
+    avisar((await r.json()).mensaje);
+  } catch (e) { avisar('El panel no responde: ¿cerró la ventana?'); }
+  if (boton) boton.disabled = false;
+  actualizar();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]');
+  if (!b) return;
+  if (b.dataset.a === 'apagar_todo' && !confirm('¿Detener servidores, apagar las bases y quitar las IP del panel?')) return;
+  ordenar(b.dataset.a, b.dataset.o, {}, b);
+});
+$('agregar').onclick = e => ordenar('agregar_ip', null, { ip: $('ip').value, nombre: $('nombre').value }, e.target);
+
+const boton = (a, o, texto, clase) => `<button class="${clase || ''}" data-a="${a}" data-o="${o}">${texto}</button>`;
+
+async function actualizar() {
+  let d;
+  try { d = await (await fetch('/estado', { headers: { 'X-Panel': TOKEN } })).json(); } catch (e) { return; }
+  if (d.error) avisar(d.error);
+  $('ipLocal').textContent = d.ipLocal;
+  $('ipPublica').textContent = d.ipPublica;
+  $('bases').innerHTML = Object.entries(d.bases).map(([n, e]) => `<section class="tarjeta">
+      <h2><span class="punto ${e === 'available' ? 'verde' : e === 'stopped' ? '' : 'ambar'}"></span>Base ${n === 'mysql' ? 'MySQL (TG.2.1 y 2.3)' : 'SQL Server (TG.2.2 y 2.4)'}</h2>
+      <p>${esc(e)}${e === 'available' ? ' · está cobrando' : ''}</p>
+      ${boton('encender', n, 'Encender y autorizar mi IP', 'principal')}${boton('apagar', n, 'Apagar', 'peligro')}</section>`).join('');
+  $('trabajos').innerHTML = d.trabajos.map(t => `<section class="tarjeta">
+      <h2>TG.${t.tg} ${t.nombre}</h2>
+      <p><span class="punto ${t.servidor ? 'verde' : ''}"></span>servidor &nbsp; <span class="punto ${t.web ? 'verde' : ''}"></span>web</p>
+      ${boton('servidor', t.tg, 'Servidor', 'principal')}${boton('web', t.tg, 'Web')}${boton('consola', t.tg, 'Consola')}${boton('escritorio', t.tg, 'Escritorio')}${boton('detener', t.tg, 'Detener', 'peligro')}
+    </section>`).join('');
+  $('urls').innerHTML = d.trabajos.map(t => `<div><b>TG.${t.tg}</b> <code>${esc(t.red)}</code><br>web <code>${esc(t.webRed)}</code></div>`).join('');
+  $('reglas').innerHTML = d.reglas.map(r => `<tr><td>${r.puerto}</td><td>${esc(r.ip)}</td><td>${esc(r.nota)}</td></tr>`).join('');
+}
+actualizar();
+setInterval(actualizar, 15000);
+</script>
+</body>
+</html>

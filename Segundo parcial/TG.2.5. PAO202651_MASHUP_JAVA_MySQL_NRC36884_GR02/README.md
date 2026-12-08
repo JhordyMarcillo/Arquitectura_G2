@@ -1,4 +1,4 @@
-# TG.2.4 Mashup EurekaBank — Java + MySQL en Amazon RDS (GR02)
+# TG.2.5 Mashup EurekaBank — Java + MySQL en Amazon RDS (GR02)
 
 Aplicación web **EurekaBankMashup** que combina los datos de EurekaBank (MySQL en Amazon RDS) con servicios
 externos: tasas de cambio de **Frankfurter**, mapa de **OpenStreetMap** y rutas de **OSRM**. Cubre las tres

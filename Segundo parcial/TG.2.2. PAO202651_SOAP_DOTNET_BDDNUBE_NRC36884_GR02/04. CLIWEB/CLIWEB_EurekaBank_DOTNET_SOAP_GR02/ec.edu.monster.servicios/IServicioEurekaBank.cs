@@ -21,5 +21,18 @@ namespace ec.edu.monster.servicios
         Task<RespuestaOperacion> DepositarAsync(string cuenta, decimal importe);
         Task<RespuestaOperacion> RetirarAsync(string cuenta, string clave, decimal importe);
         Task<RespuestaOperacion> TransferirAsync(string cuentaOrigen, string claveOrigen, string cuentaDestino, decimal importe);
+
+        // ---- Funciones del Mashup: conversion (Frankfurter), pagos con QR y agencias con rutas (OSRM)
+        Task<RespuestaMonedas> ListarMonedasAsync();
+        Task<RespuestaConversion> ConvertirAsync(string de, string a, decimal monto);
+        Task<RespuestaConversion> ConvertirSaldoAsync(string cuenta, string a);
+        Task<RespuestaComercios> ListarComerciosAsync();
+        Task<RespuestaComercio> IdentificarQrAsync(string codigo);
+        Task<byte[]> ObtenerImagenQrAsync(string codigo);
+        Task<RespuestaPago> PagarConQrAsync(string codigo, string cuentaOrigen, string claveOrigen, decimal importe, string claveIdempotencia);
+        Task<RespuestaPagos> ListarPagosAsync(string? cuenta);
+        Task<RespuestaPago> ConsultarPagoAsync(string referencia);
+        Task<RespuestaAgencias> ListarAgenciasAsync();
+        Task<RespuestaRutas> ObtenerRutasAsync(string codigoAgencia, double latitud, double longitud);
     }
 }

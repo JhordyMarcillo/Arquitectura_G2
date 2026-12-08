@@ -26,7 +26,9 @@ public class ActividadPrincipal extends AppCompatActivity {
         navegacion.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             mostrar(id == R.id.menu_movimientos ? FragmentoMovimientos.nuevo(null)
-                    : id == R.id.menu_operar ? new FragmentoOperaciones() : new FragmentoCuentas());
+                    : id == R.id.menu_operar ? new FragmentoOperaciones()
+                    : id == R.id.menu_servicios ? new FragmentoServicios()
+                    : id == R.id.menu_agencias ? new FragmentoAgencias() : new FragmentoCuentas());
             return true;
         });
         if (estado == null) {

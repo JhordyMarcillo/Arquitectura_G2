@@ -74,6 +74,32 @@
                             <TextBlock Text="Transferencia" />
                         </StackPanel>
                     </Button>
+
+                    <TextBlock Text="SERVICIOS" Foreground="#64748B" FontSize="11" FontWeight="SemiBold" Margin="28,24,0,8" />
+                    <Button x:Name="MenuConversion" Style="{StaticResource BotonMenu}" Click="Menu_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8EF;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Width="28" />
+                            <TextBlock Text="Conversion" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MenuPagoQr" Style="{StaticResource BotonMenu}" Click="Menu_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B3;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Width="28" />
+                            <TextBlock Text="Pagar con QR" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MenuPagos" Style="{StaticResource BotonMenu}" Click="Menu_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Width="28" />
+                            <TextBlock Text="Mis pagos" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MenuAgencias" Style="{StaticResource BotonMenu}" Click="Menu_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Width="28" />
+                            <TextBlock Text="Agencias" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </DockPanel>
         </Border>

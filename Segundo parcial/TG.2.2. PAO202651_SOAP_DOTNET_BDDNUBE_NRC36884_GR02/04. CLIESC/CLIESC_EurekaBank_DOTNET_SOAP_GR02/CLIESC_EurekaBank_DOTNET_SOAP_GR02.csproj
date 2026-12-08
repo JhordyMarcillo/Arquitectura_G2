@@ -19,4 +19,8 @@
     <Resource Include="Recursos\pelaje.jpg" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+  </ItemGroup>
+
 </Project>

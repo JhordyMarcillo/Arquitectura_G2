@@ -1,0 +1,22 @@
+@model List<Cliente>
+@{ ViewData["Title"] = "Clientes"; }
+<section class="tarjeta">
+    <form method="get" class="en-linea">
+        <div class="campo"><label>Buscar por identificacion o nombre</label><input name="buscar" value="@Context.Request.Query["buscar"]" /></div>
+        <button class="boton secundario">Buscar</button>
+        <a class="boton primario" href="/Clientes/Editar">Nuevo cliente</a>
+    </form>
+</section>
+<section class="tarjeta">
+    <table class="datos">
+        <thead><tr><th>Identificacion</th><th>Nombre</th><th>Correo</th><th>Usuario</th><th>Cuentas</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            <tr><td>@c.Identificacion</td><td class="negrita">@c.NombreCompleto</td><td>@c.Correo</td><td>@c.Usuario?.Username</td>
+                <td>@string.Join(", ", c.Cuentas.Select(x => x.NumeroCuenta))</td>
+                <td><a asp-action="Editar" asp-route-id="@c.IdCliente">Editar</a></td></tr>
+        }
+        </tbody>
+    </table>
+</section>

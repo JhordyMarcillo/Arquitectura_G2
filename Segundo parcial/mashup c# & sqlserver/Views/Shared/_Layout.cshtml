@@ -1,0 +1,53 @@
+@{
+    var seccion = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    string Activo(string c, string? a = null) => seccion == c && (a == null || accion == a) ? "activo" : "";
+    bool admin = User.IsInRole(Usuario.ADMIN);
+}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · EurekaBank</title>
+    <link rel="stylesheet" href="~/css/eurekabank.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/extra.css" asp-append-version="true" />
+    @await RenderSectionAsync("Estilos", false)
+</head>
+<body>
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <main class="solo">@RenderBody()</main>
+}
+else
+{
+    <div class="app">
+        <aside class="lateral">
+            <div class="marca"><img src="~/img/logo.svg" alt="" /><div><strong>EurekaBank</strong><span>Mashup .NET</span></div></div>
+            <nav class="menu">
+                <a class="@Activo("Home")" href="/">Mis cuentas</a>
+                @if (admin) { <a class="@Activo("Clientes")" href="/Clientes">Clientes</a> }
+                <a class="@Activo("Divisas")" href="/Divisas">Tipo de cambio</a>
+                <a class="@Activo("Agencias")" href="/Agencias">Agencias y rutas</a>
+                @if (admin) { <a class="@Activo("PagosQR", "Generar")" href="/PagosQR/Generar">Cobrar con QR</a> }
+                <a class="@Activo("PagosQR", "Escanear")" href="/PagosQR/Escanear">Pagar con QR</a>
+                <a class="@Activo("PagosQR", "Historial")" href="/PagosQR/Historial">Historial de pagos</a>
+            </nav>
+            <div class="usuario">
+                <div><strong>@User.Identity.Name</strong><small>@(admin ? "Administrador" : "Cliente")</small></div>
+                <form asp-controller="Acceso" asp-action="Salir" method="post"><button>Salir</button></form>
+            </div>
+        </aside>
+        <main class="contenido">
+            <header class="cabecera"><div><h1>@ViewData["Title"]</h1></div></header>
+            <div class="pagina">
+                @if (TempData["Exito"] is string exito) { <div class="alerta exito">@exito</div> }
+                @if (TempData["Error"] is string error) { <div class="alerta error">@error</div> }
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+}
+@await RenderSectionAsync("Scripts", false)
+</body>
+</html>

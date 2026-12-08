@@ -14,6 +14,21 @@ import ec.edu.monster.modelos.utilidades.SolicitudDeposito;
 import ec.edu.monster.modelos.utilidades.SolicitudLogin;
 import ec.edu.monster.modelos.utilidades.SolicitudRetiro;
 import ec.edu.monster.modelos.utilidades.SolicitudTransferencia;
+import ec.edu.monster.modelos.utilidades.SolicitudConversion;
+import ec.edu.monster.modelos.utilidades.SolicitudPagoQR;
+import ec.edu.monster.modelos.utilidades.RespuestaAgencias;
+import ec.edu.monster.modelos.utilidades.RespuestaComercio;
+import ec.edu.monster.modelos.utilidades.RespuestaComercios;
+import ec.edu.monster.modelos.utilidades.RespuestaConversion;
+import ec.edu.monster.modelos.utilidades.RespuestaImagen;
+import ec.edu.monster.modelos.utilidades.RespuestaMonedas;
+import ec.edu.monster.modelos.utilidades.RespuestaPago;
+import ec.edu.monster.modelos.utilidades.RespuestaPagos;
+import ec.edu.monster.modelos.utilidades.RespuestaRutas;
+import ec.edu.monster.modelos.utilidades.RespuestaTasa;
+import ec.edu.monster.servicios.ServicioAgencias;
+import ec.edu.monster.servicios.ServicioConversion;
+import ec.edu.monster.servicios.ServicioPagosQR;
 import ec.edu.monster.modelos.utilidades.enums.CodigoRespuesta;
 import ec.edu.monster.modelos.utilidades.enums.EstadoToken;
 import ec.edu.monster.seguridad.AdministradorTokens;
@@ -50,6 +65,9 @@ public class WSEurekaBank {
 
     private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
     private final ServicioCuentas servicioCuentas = new ServicioCuentas();
+    private final ServicioConversion conversion = new ServicioConversion();
+    private final ServicioPagosQR pagos = new ServicioPagosQR();
+    private final ServicioAgencias agencias = new ServicioAgencias();
     private final IServicioOperaciones servicioOperaciones = new ServicioOperaciones();
 
     @Resource
@@ -148,6 +166,171 @@ public class WSEurekaBank {
             solicitud.setCuentaDestino(cuentaDestino);
             solicitud.setImporte(importe);
             return servicioOperaciones.transferir(solicitud, sesion.codigoEmpleado());
+        });
+    }
+
+    // ------------------------------------------------------------------ funciones del Mashup
+
+    @WebMethod(operationName = "listarMonedas", action = ACCION + "listarMonedas")
+    @WebResult(name = "listarMonedasResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaMonedas listarMonedas(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token) {
+
+        return ejecutar(RespuestaMonedas::new, () -> {
+            validarSesion(token);
+            return conversion.monedas();
+        });
+    }
+
+    @WebMethod(operationName = "consultarTasa", action = ACCION + "consultarTasa")
+    @WebResult(name = "consultarTasaResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaTasa consultarTasa(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token,
+            @WebParam(name = "de", targetNamespace = EspacioNombres.WS) String de,
+            @WebParam(name = "a", targetNamespace = EspacioNombres.WS) String a) {
+
+        return ejecutar(RespuestaTasa::new, () -> {
+            validarSesion(token);
+            return conversion.tasa(de, a);
+        });
+    }
+
+    @WebMethod(operationName = "convertir", action = ACCION + "convertir")
+    @WebResult(name = "convertirResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaConversion convertir(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token,
+            @WebParam(name = "de", targetNamespace = EspacioNombres.WS) String de,
+            @WebParam(name = "a", targetNamespace = EspacioNombres.WS) String a,
+            @WebParam(name = "monto", targetNamespace = EspacioNombres.WS) BigDecimal monto) {
+
+        return ejecutar(RespuestaConversion::new, () -> {
+            validarSesion(token);
+            SolicitudConversion s = new SolicitudConversion();
+            s.de = de;
+            s.a = a;
+            s.monto = monto;
+            return conversion.convertir(s);
+        });
+    }
+
+    @WebMethod(operationName = "convertirSaldo", action = ACCION + "convertirSaldo")
+    @WebResult(name = "convertirSaldoResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaConversion convertirSaldo(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token,
+            @WebParam(name = "cuenta", targetNamespace = EspacioNombres.WS) String cuenta,
+            @WebParam(name = "a", targetNamespace = EspacioNombres.WS) String a) {
+
+        return ejecutar(RespuestaConversion::new, () -> {
+            validarSesion(token);
+            return conversion.convertirSaldo(cuenta, a);
+        });
+    }
+
+    @WebMethod(operationName = "listarComercios", action = ACCION + "listarComercios")
+    @WebResult(name = "listarComerciosResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaComercios listarComercios(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token) {
+
+        return ejecutar(RespuestaComercios::new, () -> {
+            validarSesion(token);
+            return pagos.listarComercios();
+        });
+    }
+
+    @WebMethod(operationName = "identificarQr", action = ACCION + "identificarQr")
+    @WebResult(name = "identificarQrResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaComercio identificarQr(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token,
+            @WebParam(name = "codigo", targetNamespace = EspacioNombres.WS) String codigo) {
+
+        return ejecutar(RespuestaComercio::new, () -> {
+            validarSesion(token);
+            return pagos.identificar(codigo);
+        });
+    }
+
+    @WebMethod(operationName = "obtenerImagenQr", action = ACCION + "obtenerImagenQr")
+    @WebResult(name = "obtenerImagenQrResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaImagen obtenerImagenQr(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token,
+            @WebParam(name = "codigo", targetNamespace = EspacioNombres.WS) String codigo) {
+
+        return ejecutar(RespuestaImagen::new, () -> {
+            validarSesion(token);
+            RespuestaImagen r = FabricaRespuesta.exito(RespuestaImagen::new, "Imagen generada");
+            r.imagen = pagos.imagenQr(codigo);
+            return r;
+        });
+    }
+
+    @WebMethod(operationName = "pagarConQr", action = ACCION + "pagarConQr")
+    @WebResult(name = "pagarConQrResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaPago pagarConQr(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token,
+            @WebParam(name = "codigo", targetNamespace = EspacioNombres.WS) String codigo,
+            @WebParam(name = "cuentaOrigen", targetNamespace = EspacioNombres.WS) String cuentaOrigen,
+            @WebParam(name = "claveOrigen", targetNamespace = EspacioNombres.WS) String claveOrigen,
+            @WebParam(name = "importe", targetNamespace = EspacioNombres.WS) BigDecimal importe,
+            @WebParam(name = "claveIdempotencia", targetNamespace = EspacioNombres.WS) String claveIdempotencia) {
+
+        return ejecutar(RespuestaPago::new, () -> {
+            SesionEmpleado sesion = validarSesion(token);
+            SolicitudPagoQR s = new SolicitudPagoQR();
+            s.codigo = codigo;
+            s.cuentaOrigen = cuentaOrigen;
+            s.claveOrigen = claveOrigen;
+            s.importe = importe;
+            s.claveIdempotencia = claveIdempotencia;
+            return pagos.pagar(s, sesion.codigoEmpleado());
+        });
+    }
+
+    @WebMethod(operationName = "listarPagos", action = ACCION + "listarPagos")
+    @WebResult(name = "listarPagosResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaPagos listarPagos(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token,
+            @WebParam(name = "cuenta", targetNamespace = EspacioNombres.WS) String cuenta) {
+
+        return ejecutar(RespuestaPagos::new, () -> {
+            validarSesion(token);
+            return pagos.historial(cuenta);
+        });
+    }
+
+    @WebMethod(operationName = "consultarPago", action = ACCION + "consultarPago")
+    @WebResult(name = "consultarPagoResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaPago consultarPago(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token,
+            @WebParam(name = "referencia", targetNamespace = EspacioNombres.WS) String referencia) {
+
+        return ejecutar(RespuestaPago::new, () -> {
+            validarSesion(token);
+            return pagos.comprobante(referencia);
+        });
+    }
+
+    @WebMethod(operationName = "listarAgencias", action = ACCION + "listarAgencias")
+    @WebResult(name = "listarAgenciasResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaAgencias listarAgencias(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token) {
+
+        return ejecutar(RespuestaAgencias::new, () -> {
+            validarSesion(token);
+            return agencias.listar();
+        });
+    }
+
+    @WebMethod(operationName = "calcularRutas", action = ACCION + "calcularRutas")
+    @WebResult(name = "calcularRutasResult", targetNamespace = EspacioNombres.WS)
+    public RespuestaRutas calcularRutas(
+            @WebParam(name = "token", targetNamespace = EspacioNombres.WS) String token,
+            @WebParam(name = "codigoAgencia", targetNamespace = EspacioNombres.WS) String codigoAgencia,
+            @WebParam(name = "latitud", targetNamespace = EspacioNombres.WS) double latitud,
+            @WebParam(name = "longitud", targetNamespace = EspacioNombres.WS) double longitud) {
+
+        return ejecutar(RespuestaRutas::new, () -> {
+            validarSesion(token);
+            return agencias.rutas(codigoAgencia, latitud, longitud);
         });
     }
 

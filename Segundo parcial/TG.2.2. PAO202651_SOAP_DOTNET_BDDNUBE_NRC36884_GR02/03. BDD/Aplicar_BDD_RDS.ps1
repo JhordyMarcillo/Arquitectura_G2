@@ -65,19 +65,25 @@ if ($LASTEXITCODE -ne 0) { throw "No se pudo conectar a $servidor. Revisa que la
 $existe = ($existe | Select-Object -First 1).Trim()
 
 if ($existe -eq "1" -and -not $Recrear) {
-    Write-Host "EUREKABANK ya existe: no se ejecutan los scripts (usa -Recrear para empezar de cero)."
-    return
+    Write-Host "EUREKABANK ya existe: se omiten Crea_BD.sql y Carga_Datos.sql (usa -Recrear para empezar de cero)."
+} else {
+    Write-Host "Creando EUREKABANK (17 tablas y login de la aplicacion)..."
+    & $sqlcmd @comun -v "EUREKA_PASSWORD=$($cfg['EUREKA_PASSWORD'])" -i (Join-Path $aqui "Crea_BD.sql")
+    if ($LASTEXITCODE -ne 0) { throw "Fallo Crea_BD.sql" }
+
+    Write-Host "Cargando los datos de prueba..."
+    & $sqlcmd @comun -i (Join-Path $aqui "Carga_Datos.sql")
+    if ($LASTEXITCODE -ne 0) { throw "Fallo Carga_Datos.sql" }
 }
 
-Write-Host "Creando EUREKABANK (17 tablas y login de la aplicacion)..."
-& $sqlcmd @comun -v "EUREKA_PASSWORD=$($cfg['EUREKA_PASSWORD'])" -i (Join-Path $aqui "Crea_BD.sql")
-if ($LASTEXITCODE -ne 0) { throw "Fallo Crea_BD.sql" }
-
-Write-Host "Cargando los datos de prueba..."
-& $sqlcmd @comun -i (Join-Path $aqui "Carga_Datos.sql")
-if ($LASTEXITCODE -ne 0) { throw "Fallo Carga_Datos.sql" }
+# Tablas y datos de las funciones del Mashup (conversion no usa tablas): idempotentes
+Write-Host "Aplicando las tablas del Mashup (comercios, QR, pagos y agencias)..."
+& $sqlcmd @comun -i (Join-Path $aqui "Crea_Extras.sql")
+if ($LASTEXITCODE -ne 0) { throw "Fallo Crea_Extras.sql" }
+& $sqlcmd @comun -i (Join-Path $aqui "Carga_Extras.sql")
+if ($LASTEXITCODE -ne 0) { throw "Fallo Carga_Extras.sql" }
 
 $tablas = & $sqlcmd @comun -d EUREKABANK -h -1 -W -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM sys.tables"
-$filas = & $sqlcmd @comun -d EUREKABANK -h -1 -W -Q "SET NOCOUNT ON; SELECT (SELECT COUNT(*) FROM Usuario) AS usuarios"
+$filas = & $sqlcmd @comun -d EUREKABANK -h -1 -W -Q "SET NOCOUNT ON; SELECT (SELECT COUNT(*) FROM Usuario)"
 Write-Host "EUREKABANK creada y cargada en Amazon RDS. Tablas: $(($tablas | Select-Object -First 1).Trim())  Usuarios: $(($filas | Select-Object -First 1).Trim())"
 Remove-Item Env:SQLCMDPASSWORD -ErrorAction SilentlyContinue

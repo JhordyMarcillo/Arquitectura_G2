@@ -1,0 +1,20 @@
+@model SolicitudPagoQR
+@{ ViewData["Title"] = "Codigo de cobro"; }
+<section class="tarjeta centro">
+    <h2>@Model.Establecimiento!.NombreComercial · @Model.Moneda @Model.Importe.ToString("N2")</h2>
+    <img class="qr" src="data:image/png;base64,@ViewBag.Imagen" alt="Codigo QR del cobro" />
+    <p>Estado: <strong id="estado">@Model.Estado</strong> · vence en @ServicioPagosQR.VIGENCIA.TotalMinutes minutos</p>
+    <p class="secundario">@ViewBag.Direccion</p>
+    <a href="/PagosQR/Generar">Nuevo cobro</a>
+</section>
+@section Scripts {
+    <script>
+        const reloj = setInterval(async () => {
+            const r = await fetch('@Url.Action("Estado", new { id = Model.Token })');
+            if (!r.ok) return;
+            const estado = (await r.json()).estado;
+            document.getElementById('estado').textContent = estado;
+            if (estado !== 'PENDIENTE') clearInterval(reloj);
+        }, 3000);
+    </script>
+}

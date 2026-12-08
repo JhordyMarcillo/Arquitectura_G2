@@ -1,0 +1,20 @@
+@model Cliente
+@{ ViewData["Title"] = Model.IdCliente == 0 ? "Nuevo cliente" : "Editar cliente"; }
+<section class="tarjeta">
+    <form asp-action="Editar" method="post">
+        <div asp-validation-summary="All"></div>
+        <input type="hidden" asp-for="IdCliente" />
+        <div class="campo"><label asp-for="Identificacion">Identificacion</label><input asp-for="Identificacion" /></div>
+        <div class="campo"><label asp-for="Nombre">Nombre</label><input asp-for="Nombre" /></div>
+        <div class="campo"><label asp-for="Apellido">Apellido</label><input asp-for="Apellido" /></div>
+        <div class="campo"><label asp-for="Correo">Correo</label><input asp-for="Correo" /></div>
+        <div class="campo"><label asp-for="Telefono">Telefono</label><input asp-for="Telefono" /></div>
+        @if (Model.Usuario == null)
+        {
+            <p>Acceso al sistema (opcional)</p>
+            <div class="campo"><label>Usuario</label><input name="usuario" maxlength="50" autocomplete="off" /></div>
+            <div class="campo"><label>Clave (minimo 8)</label><input name="clave" type="password" autocomplete="new-password" /></div>
+        }
+        <button class="boton primario">Guardar</button> <a href="/Clientes">Cancelar</a>
+    </form>
+</section>

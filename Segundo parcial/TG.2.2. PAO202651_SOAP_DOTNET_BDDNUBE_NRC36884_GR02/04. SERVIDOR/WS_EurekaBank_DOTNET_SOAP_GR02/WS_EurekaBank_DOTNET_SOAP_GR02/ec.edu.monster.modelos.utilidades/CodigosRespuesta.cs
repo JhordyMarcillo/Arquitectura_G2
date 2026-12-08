@@ -15,6 +15,11 @@ namespace ec.edu.monster.modelos.utilidades
         public const string SALDO_INSUFICIENTE = "CTA-004";
         public const string MONEDAS_DISTINTAS = "CTA-005";
         public const string MISMA_CUENTA = "CTA-006";
+        public const string COMERCIO_NO_EXISTE = "QR-001";
+        public const string QR_INVALIDO = "QR-002";
+        public const string PAGO_NO_EXISTE = "QR-003";
+        public const string AGENCIA_NO_EXISTE = "AGE-001";
+        public const string SERVICIO_EXTERNO = "EXT-001";
         public const string DATOS_INCONSISTENTES = "DATA-001";
         public const string ERROR_SERVIDOR = "SRV-001";
     }

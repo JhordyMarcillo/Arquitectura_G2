@@ -1,6 +1,14 @@
 package ec.edu.monster.servicios;
 
 import ec.edu.monster.modelos.ExcepcionServicio;
+import ec.edu.monster.modelos.RespuestaAgencias;
+import ec.edu.monster.modelos.RespuestaComercio;
+import ec.edu.monster.modelos.RespuestaComercios;
+import ec.edu.monster.modelos.RespuestaConversion;
+import ec.edu.monster.modelos.RespuestaMonedas;
+import ec.edu.monster.modelos.RespuestaPago;
+import ec.edu.monster.modelos.RespuestaPagos;
+import ec.edu.monster.modelos.RespuestaRutas;
 import ec.edu.monster.modelos.Respuesta;
 import ec.edu.monster.modelos.RespuestaAutenticacion;
 import ec.edu.monster.modelos.RespuestaCuentas;
@@ -23,8 +31,8 @@ import javax.xml.namespace.QName;
  */
 public class ServicioEurekaBankSoap implements IServicioEurekaBank {
 
-    public static final String URL_POR_DEFECTO = "http://localhost:8080/WS_EurekaBank_JAVA_SOAP_NUBE_GR02/WSEurekaBank";
-    private static final int TIEMPO_ESPERA_MS = 15000;
+    public static final String URL_POR_DEFECTO = "http://localhost:9180/WS_EurekaBank_JAVA_SOAP_NUBE_GR02/WSEurekaBank";
+    private static final int TIEMPO_ESPERA_MS = 60000;
     private static final QName SERVICIO = new QName(ContratoWSEurekaBank.ESPACIO_NOMBRES, "WSEurekaBank");
 
     private String urlServidor = URL_POR_DEFECTO;
@@ -94,6 +102,68 @@ public class ServicioEurekaBankSoap implements IServicioEurekaBank {
             throws ExcepcionServicio {
         String token = token();
         return llamar(p -> p.registrarTransferencia(token, cuentaOrigen, claveOrigen, cuentaDestino, importe));
+    }
+
+    // ------------------------------------------------------------------ funciones del Mashup
+
+    @Override
+    public RespuestaMonedas listarMonedas() throws ExcepcionServicio {
+        String token = token();
+        return llamar(p -> p.listarMonedas(token));
+    }
+
+    @Override
+    public RespuestaConversion convertir(String de, String a, BigDecimal monto) throws ExcepcionServicio {
+        String token = token();
+        return llamar(p -> p.convertir(token, de, a, monto));
+    }
+
+    @Override
+    public RespuestaConversion convertirSaldo(String cuenta, String a) throws ExcepcionServicio {
+        String token = token();
+        return llamar(p -> p.convertirSaldo(token, cuenta, a));
+    }
+
+    @Override
+    public RespuestaComercios listarComercios() throws ExcepcionServicio {
+        String token = token();
+        return llamar(p -> p.listarComercios(token));
+    }
+
+    @Override
+    public RespuestaComercio identificarQr(String codigo) throws ExcepcionServicio {
+        String token = token();
+        return llamar(p -> p.identificarQr(token, codigo));
+    }
+
+    @Override
+    public RespuestaPago pagarConQr(String codigo, String cuentaOrigen, String claveOrigen, BigDecimal importe, String claveIdempotencia) throws ExcepcionServicio {
+        String token = token();
+        return llamar(p -> p.pagarConQr(token, codigo, cuentaOrigen, claveOrigen, importe, claveIdempotencia));
+    }
+
+    @Override
+    public RespuestaPagos listarPagos(String cuenta) throws ExcepcionServicio {
+        String token = token();
+        return llamar(p -> p.listarPagos(token, cuenta == null ? "" : cuenta.trim()));
+    }
+
+    @Override
+    public RespuestaAgencias listarAgencias() throws ExcepcionServicio {
+        String token = token();
+        return llamar(p -> p.listarAgencias(token));
+    }
+
+    @Override
+    public RespuestaRutas calcularRutas(String codigoAgencia, double latitud, double longitud) throws ExcepcionServicio {
+        String token = token();
+        return llamar(p -> p.calcularRutas(token, codigoAgencia, latitud, longitud));
+    }
+
+    @Override
+    public byte[] imagenQr(String codigo) throws ExcepcionServicio {
+        String token = token();
+        return this.<ec.edu.monster.modelos.RespuestaImagen>llamar(p -> p.obtenerImagenQr(token, codigo)).imagen;
     }
 
     // ------------------------------------------------------------------ comunicacion

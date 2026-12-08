@@ -3,6 +3,14 @@ package ec.edu.monster.servicios;
 import ec.edu.monster.modelos.DatosCuenta;
 import ec.edu.monster.modelos.DatosMovimiento;
 import ec.edu.monster.modelos.ExcepcionServicio;
+import ec.edu.monster.modelos.RespuestaAgencias;
+import ec.edu.monster.modelos.RespuestaComercio;
+import ec.edu.monster.modelos.RespuestaComercios;
+import ec.edu.monster.modelos.RespuestaConversion;
+import ec.edu.monster.modelos.RespuestaMonedas;
+import ec.edu.monster.modelos.RespuestaPago;
+import ec.edu.monster.modelos.RespuestaPagos;
+import ec.edu.monster.modelos.RespuestaRutas;
 import ec.edu.monster.modelos.Respuesta;
 import ec.edu.monster.modelos.RespuestaAutenticacion;
 import ec.edu.monster.modelos.RespuestaCuentas;
@@ -29,10 +37,10 @@ import org.xmlpull.v1.XmlPullParserFactory;
  */
 public class ServicioEurekaBankSoap implements IServicioEurekaBank {
 
-    public static final String URL_POR_DEFECTO = "http://localhost:8080/WS_EurekaBank_JAVA_SOAP_NUBE_GR02/WSEurekaBank";
+    public static final String URL_POR_DEFECTO = "http://localhost:9180/WS_EurekaBank_JAVA_SOAP_NUBE_GR02/WSEurekaBank";
     private static final String ESPACIO_NOMBRES = "http://ws.monster.edu.ec/";
     private static final String NS_XSI = "http://www.w3.org/2001/XMLSchema-instance";
-    private static final int TIEMPO_ESPERA_MS = 15000;
+    private static final int TIEMPO_ESPERA_MS = 60000;
 
     private String urlServidor = URL_POR_DEFECTO;
     private RespuestaAutenticacion sesion;
@@ -134,6 +142,106 @@ public class ServicioEurekaBankSoap implements IServicioEurekaBank {
             throws ExcepcionServicio {
         return operacion(llamar("registrarTransferencia", "token", token(), "cuentaOrigen", cuentaOrigen,
                 "claveOrigen", claveOrigen, "cuentaDestino", cuentaDestino, "importe", importe.toPlainString()));
+    }
+
+    // ------------------------------------------------------------------ funciones del Mashup
+
+    /** Llena los campos publicos del modelo con los hijos del mismo nombre. */
+    private static <T> T convertir(Nodo nodo, Class<T> tipo) {
+        try {
+            T objeto = tipo.getDeclaredConstructor().newInstance();
+            if (objeto instanceof Respuesta respuesta) {
+                encabezado(respuesta, nodo);
+            }
+            for (java.lang.reflect.Field campo : tipo.getDeclaredFields()) {
+                int m = campo.getModifiers();
+                if (!java.lang.reflect.Modifier.isPublic(m) || java.lang.reflect.Modifier.isStatic(m)) {
+                    continue;
+                }
+                Nodo hijo = nodo.hijo(campo.getName());
+                Class<?> clase = campo.getType();
+                if (clase == java.util.List.class) {
+                    Class<?> elemento = (Class<?>) ((java.lang.reflect.ParameterizedType) campo.getGenericType()).getActualTypeArguments()[0];
+                    java.util.List<Object> lista = new java.util.ArrayList<>();
+                    // JAXB repite el elemento de la lista con el nombre del campo
+                    for (Nodo h : nodo.hijos) {
+                        if (h.nombre.equals(campo.getName())) {
+                            lista.add(elemento == String.class ? h.texto : convertir(h, elemento));
+                        }
+                    }
+                    campo.set(objeto, lista);
+                } else if (hijo == null || hijo.texto == null) {
+                    continue;
+                } else if (clase == String.class) {
+                    campo.set(objeto, hijo.texto);
+                } else if (clase == BigDecimal.class) {
+                    campo.set(objeto, new BigDecimal(hijo.texto));
+                } else if (clase == int.class) {
+                    campo.setInt(objeto, Integer.parseInt(hijo.texto));
+                } else if (clase == double.class) {
+                    campo.setDouble(objeto, Double.parseDouble(hijo.texto));
+                } else if (clase == boolean.class) {
+                    campo.setBoolean(objeto, Boolean.parseBoolean(hijo.texto));
+                } else if (clase == byte[].class) {
+                    campo.set(objeto, android.util.Base64.decode(hijo.texto, android.util.Base64.DEFAULT));
+                } else {
+                    campo.set(objeto, convertir(hijo, clase));
+                }
+            }
+            return objeto;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Override
+    public RespuestaMonedas listarMonedas() throws ExcepcionServicio {
+        return convertir(llamar("listarMonedas", "token", token()), RespuestaMonedas.class);
+    }
+
+    @Override
+    public RespuestaConversion convertir(String de, String a, BigDecimal monto) throws ExcepcionServicio {
+        return convertir(llamar("convertir", "token", token(), "de", de == null ? "" : de.trim(), "a", a == null ? "" : a.trim(), "monto", monto.toPlainString()), RespuestaConversion.class);
+    }
+
+    @Override
+    public RespuestaConversion convertirSaldo(String cuenta, String a) throws ExcepcionServicio {
+        return convertir(llamar("convertirSaldo", "token", token(), "cuenta", cuenta == null ? "" : cuenta.trim(), "a", a == null ? "" : a.trim()), RespuestaConversion.class);
+    }
+
+    @Override
+    public RespuestaComercios listarComercios() throws ExcepcionServicio {
+        return convertir(llamar("listarComercios", "token", token()), RespuestaComercios.class);
+    }
+
+    @Override
+    public RespuestaComercio identificarQr(String codigo) throws ExcepcionServicio {
+        return convertir(llamar("identificarQr", "token", token(), "codigo", codigo == null ? "" : codigo.trim()), RespuestaComercio.class);
+    }
+
+    @Override
+    public RespuestaPago pagarConQr(String codigo, String cuentaOrigen, String claveOrigen, BigDecimal importe, String claveIdempotencia) throws ExcepcionServicio {
+        return convertir(llamar("pagarConQr", "token", token(), "codigo", codigo == null ? "" : codigo.trim(), "cuentaOrigen", cuentaOrigen == null ? "" : cuentaOrigen.trim(), "claveOrigen", claveOrigen == null ? "" : claveOrigen.trim(), "importe", importe.toPlainString(), "claveIdempotencia", claveIdempotencia == null ? "" : claveIdempotencia.trim()), RespuestaPago.class);
+    }
+
+    @Override
+    public RespuestaPagos listarPagos(String cuenta) throws ExcepcionServicio {
+        return convertir(llamar("listarPagos", "token", token(), "cuenta", cuenta == null ? "" : cuenta.trim()), RespuestaPagos.class);
+    }
+
+    @Override
+    public RespuestaAgencias listarAgencias() throws ExcepcionServicio {
+        return convertir(llamar("listarAgencias", "token", token()), RespuestaAgencias.class);
+    }
+
+    @Override
+    public RespuestaRutas calcularRutas(String codigoAgencia, double latitud, double longitud) throws ExcepcionServicio {
+        return convertir(llamar("calcularRutas", "token", token(), "codigoAgencia", codigoAgencia == null ? "" : codigoAgencia.trim(), "latitud", String.valueOf(latitud), "longitud", String.valueOf(longitud)), RespuestaRutas.class);
+    }
+
+    @Override
+    public byte[] imagenQr(String codigo) throws ExcepcionServicio {
+        return convertir(llamar("obtenerImagenQr", "token", token(), "codigo", codigo), ec.edu.monster.modelos.RespuestaImagen.class).imagen;
     }
 
     // ------------------------------------------------------------------ mapeo

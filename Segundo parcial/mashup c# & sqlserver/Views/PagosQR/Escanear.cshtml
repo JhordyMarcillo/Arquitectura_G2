@@ -1,0 +1,33 @@
+@{ ViewData["Title"] = "Pagar con QR"; }
+<section class="tarjeta centro">
+    <p>Tambien puede leer el QR con la camara normal del celular: abre esta misma pagina de pago.</p>
+    <div id="lector" style="max-width:360px;margin:auto"></div>
+    <p><button type="button" class="boton primario" id="camara">Escanear con la camara</button></p>
+    <p><label>O suba una foto del QR <input type="file" id="foto" accept="image/*" /></label></p>
+    <form id="manual" class="en-linea">
+        <div class="campo"><label>O pegue la direccion del QR</label><input id="texto" /></div>
+        <button class="boton secundario">Abrir</button>
+    </form>
+    <p class="secundario" id="aviso"></p>
+</section>
+@section Scripts {
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        const aviso = t => document.getElementById('aviso').textContent = t;
+        // Del QR solo se usa el codigo: la pagina nunca navega a un sitio ajeno
+        function abrir(texto) {
+            const codigo = /\/PagosQR\/Resolver\/([0-9A-F]{48})\b/i.exec(texto);
+            if (codigo) location.href = '/PagosQR/Resolver/' + codigo[1];
+            else aviso('Ese QR no es un cobro de EurekaBank.');
+        }
+        document.getElementById('camara').onclick = () => {
+            if (!window.isSecureContext) { aviso('La camara solo funciona con HTTPS o localhost. Use la camara del celular o suba una foto.'); return; }
+            new Html5Qrcode('lector').start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, abrir)
+                .catch(() => aviso('No se pudo abrir la camara. Revise el permiso del navegador.'));
+        };
+        document.getElementById('foto').onchange = e => {
+            if (e.target.files[0]) new Html5Qrcode('lector').scanFile(e.target.files[0], true).then(abrir).catch(() => aviso('No se encontro un QR en la foto.'));
+        };
+        document.getElementById('manual').onsubmit = e => { e.preventDefault(); abrir(document.getElementById('texto').value); };
+    </script>
+}

@@ -20,7 +20,7 @@ app.UseServiceModel(configuracion =>
 {
     configuracion.AddService<WSEurekaBank>();
     configuracion.AddServiceEndpoint<WSEurekaBank, IWSEurekaBank>(
-            new BasicHttpBinding { MaxReceivedMessageSize = 1024 * 1024 }, "/WSEurekaBank.svc");
+            new BasicHttpBinding { MaxReceivedMessageSize = 4 * 1024 * 1024 }, "/WSEurekaBank.svc");
 
     ServiceMetadataBehavior metadatos = app.Services.GetRequiredService<ServiceMetadataBehavior>();
     metadatos.HttpGetEnabled = true;

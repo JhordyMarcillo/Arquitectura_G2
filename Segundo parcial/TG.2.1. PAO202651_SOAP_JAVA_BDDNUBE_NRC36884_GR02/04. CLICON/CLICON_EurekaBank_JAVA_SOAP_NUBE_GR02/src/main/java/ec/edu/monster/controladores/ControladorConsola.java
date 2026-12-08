@@ -21,7 +21,10 @@ public class ControladorConsola {
     private final String subtitulo;
     private final BufferedReader entrada = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
 
+    private final MashupConsola mashup;
+
     public ControladorConsola(IServicioEurekaBank servicio, String subtitulo) {
+        this.mashup = new MashupConsola(servicio, this::leer);
         this.servicio = servicio;
         this.subtitulo = subtitulo;
     }
@@ -41,8 +44,11 @@ public class ControladorConsola {
             VistaConsola.encabezado(subtitulo, null);
             VistaConsola.titulo("Inicio de sesion");
             String servidor = leer("Servidor [" + servicio.getUrlServidor() + "]:");
-            if (!servidor.isBlank()) {
-                servicio.setUrlServidor(servidor);
+            // Enter deja la actual; basta escribir la IP del servidor o la direccion completa
+            if (servidor.trim().startsWith("http")) {
+                servicio.setUrlServidor(servidor.trim());
+            } else if (servidor.trim().matches("[0-9]{1,3}([.][0-9]{1,3}){3}")) {
+                servicio.setUrlServidor(servicio.getUrlServidor().replaceFirst("//[^:/]+", "//" + servidor.trim()));
             }
             String usuario = leer("Usuario:");
             String clave = leerClave("Clave:");
@@ -75,6 +81,13 @@ public class ControladorConsola {
             VistaConsola.opcion(3, "Registrar deposito");
             VistaConsola.opcion(4, "Registrar retiro");
             VistaConsola.opcion(5, "Registrar transferencia");
+            VistaConsola.grupo("SERVICIOS");
+            VistaConsola.opcion(7, "Convertir un importe");
+            VistaConsola.opcion(8, "Convertir el saldo de una cuenta");
+            VistaConsola.opcion(9, "Pagar con codigo QR");
+            VistaConsola.opcion(10, "Ver mis pagos");
+            VistaConsola.opcion(11, "Ver agencias");
+            VistaConsola.opcion(12, "Rutas a una agencia");
             VistaConsola.grupo("SESION");
             VistaConsola.opcion(6, "Cerrar sesion");
             VistaConsola.opcion(0, "Salir");
@@ -88,8 +101,9 @@ public class ControladorConsola {
                 servicio.cerrarSesion();
                 return true;
             }
-            String[] titulos = {"", "Ver cuentas", "Consultar movimientos", "Registrar deposito", "Registrar retiro", "Registrar transferencia"};
-            if (!opcion.matches("[1-5]")) {
+            String[] titulos = {"", "Ver cuentas", "Consultar movimientos", "Registrar deposito", "Registrar retiro", "Registrar transferencia", "",
+                "Convertir un importe", "Convertir saldo", "Pagar con QR", "Mis pagos", "Agencias", "Rutas"};
+            if (!opcion.matches("[1-5]|[7-9]|1[0-2]")) {
                 continue;
             }
             VistaConsola.encabezado(subtitulo, servicio.getSesion());
@@ -100,7 +114,13 @@ public class ControladorConsola {
                     case "2" -> VistaConsola.movimientos(servicio.consultarMovimientos(pedirCuenta("Numero de cuenta:")));
                     case "3" -> depositar();
                     case "4" -> retirar();
-                    default -> transferir();
+                    case "5" -> transferir();
+                    case "7" -> mashup.convertirImporte();
+                    case "8" -> mashup.convertirSaldo();
+                    case "9" -> mashup.pagarConQr();
+                    case "10" -> mashup.historial();
+                    case "11" -> mashup.agencias();
+                    default -> mashup.rutas();
                 }
             } catch (ExcepcionServicio e) {
                 VistaConsola.error(e);

@@ -24,6 +24,11 @@
             <a href="${pageContext.request.contextPath}/operacion?tipo=deposito" class="${menu == 'deposito' ? 'activo' : ''}">${iconos.deposito} Deposito</a>
             <a href="${pageContext.request.contextPath}/operacion?tipo=retiro" class="${menu == 'retiro' ? 'activo' : ''}">${iconos.retiro} Retiro</a>
             <a href="${pageContext.request.contextPath}/operacion?tipo=transferencia" class="${menu == 'transferencia' ? 'activo' : ''}">${iconos.transferencia} Transferencia</a>
+            <div class="seccion-menu">SERVICIOS</div>
+            <a href="${pageContext.request.contextPath}/conversion" class="${menu == 'conversion' ? 'activo' : ''}">${iconos.transferencia} Conversion</a>
+            <a href="${pageContext.request.contextPath}/pago-qr" class="${menu == 'qr' ? 'activo' : ''}">${iconos.deposito} Pagar con QR</a>
+            <a href="${pageContext.request.contextPath}/pagos" class="${menu == 'pagos' ? 'activo' : ''}">${iconos.historial} Mis pagos</a>
+            <a href="${pageContext.request.contextPath}/agencias" class="${menu == 'agencias' ? 'activo' : ''}">${iconos.banco} Agencias</a>
         </nav>
         <div class="usuario">
             <span class="avatar">${iniciales}</span>

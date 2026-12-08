@@ -47,7 +47,11 @@ namespace ec.edu.monster.vistas
             else if (sender == MenuMovimientos) MostrarMovimientos(null);
             else if (sender == MenuDeposito) MostrarOperacion(TipoOperacion.Deposito);
             else if (sender == MenuRetiro) MostrarOperacion(TipoOperacion.Retiro);
-            else MostrarOperacion(TipoOperacion.Transferencia);
+            else if (sender == MenuTransferencia) MostrarOperacion(TipoOperacion.Transferencia);
+            else if (sender == MenuConversion) Navegar(MenuConversion, "Conversion de monedas", "Tasas de cambio en linea (API Frankfurter).", new PaginaConversion(this));
+            else if (sender == MenuPagoQr) Navegar(MenuPagoQr, "Pagar con QR", "Pago a comercios con codigo QR.", new PaginaPagoQr(this));
+            else if (sender == MenuPagos) Navegar(MenuPagos, "Mis pagos", "Pagos realizados con codigo QR.", new PaginaPagos(this));
+            else Navegar(MenuAgencias, "Agencias y rutas", "Agencias de SQL Server, mapa de OpenStreetMap y rutas de OSRM.", new PaginaAgencias(this));
         }
 
         public void MostrarCuentas()
@@ -73,7 +77,7 @@ namespace ec.edu.monster.vistas
 
         private void Navegar(Button menu, string titulo, string subtitulo, UserControl pagina)
         {
-            foreach (Button boton in new[] { MenuCuentas, MenuMovimientos, MenuDeposito, MenuRetiro, MenuTransferencia })
+            foreach (Button boton in new[] { MenuCuentas, MenuMovimientos, MenuDeposito, MenuRetiro, MenuTransferencia, MenuConversion, MenuPagoQr, MenuPagos, MenuAgencias })
             {
                 boton.Tag = boton == menu ? "Activo" : null;
             }

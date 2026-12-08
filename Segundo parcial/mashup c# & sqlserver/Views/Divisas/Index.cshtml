@@ -1,0 +1,34 @@
+@model RespuestaTasa?
+@{ ViewData["Title"] = "Tipo de cambio"; decimal monto = ViewBag.Monto; }
+<section class="tarjeta">
+    @if (ViewBag.Error != null) { <div class="alerta error">@ViewBag.Error</div> }
+    <form method="get" class="en-linea">
+        <div class="campo"><label>Monto</label><input name="monto" type="number" step="0.01" min="0" value="@monto" /></div>
+        @foreach (var (nombre, rotulo, actual) in new[] { ("de", "De", (string)ViewBag.De), ("a", "A", (string)ViewBag.A) })
+        {
+            <div class="campo"><label>@rotulo</label><select name="@nombre">
+                @foreach (var m in ClienteFrankfurter.MONEDAS) { <option value="@m" selected="@(m == actual)">@m</option> }
+            </select></div>
+        }
+        <button class="boton primario">Convertir</button>
+    </form>
+    @if (Model != null)
+    {
+        <h2>@monto.ToString("N2") @Model.De = @((monto * Model.Tasa).ToString("N2")) @Model.A</h2>
+        <p class="secundario">Tasa @Model.Tasa del @Model.Fecha · fuente Frankfurter (informativa)</p>
+    }
+</section>
+@if (Model != null && Model.De == "USD")
+{
+    <section class="tarjeta">
+        <table class="datos">
+            <thead><tr><th>Cuenta</th><th class="derecha">Saldo USD</th><th class="derecha">Equivale en @Model.A</th></tr></thead>
+            <tbody>
+            @foreach (Cuenta c in ViewBag.Cuentas)
+            {
+                <tr><td>@c.NumeroCuenta</td><td class="derecha">@c.Saldo.ToString("N2")</td><td class="derecha">@((c.Saldo * Model.Tasa).ToString("N2"))</td></tr>
+            }
+            </tbody>
+        </table>
+    </section>
+}

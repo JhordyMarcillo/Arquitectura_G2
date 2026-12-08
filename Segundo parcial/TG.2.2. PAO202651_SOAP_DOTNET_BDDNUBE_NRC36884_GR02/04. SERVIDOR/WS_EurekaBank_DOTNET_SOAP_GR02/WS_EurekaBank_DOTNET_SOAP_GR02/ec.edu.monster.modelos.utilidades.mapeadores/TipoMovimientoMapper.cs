@@ -11,6 +11,8 @@ namespace ec.edu.monster.modelos.utilidades.mapeadores
             TipoMovimiento.TRANSFERENCIA_INGRESO => "008",
             TipoMovimiento.TRANSFERENCIA_SALIDA => "009",
             TipoMovimiento.COSTO_MOVIMIENTO => "010",
+            TipoMovimiento.PAGO_QR_ENTRADA => "011",
+            TipoMovimiento.PAGO_QR_SALIDA => "012",
             _ => throw new ArgumentOutOfRangeException(nameof(tipo))
         };
     }

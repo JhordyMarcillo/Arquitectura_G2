@@ -1,0 +1,16 @@
+.solo { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.solo .tarjeta { width: min(380px, 100%); }
+.pagina .tarjeta { margin-bottom: 20px; overflow-x: auto; }
+.campo select, .campo input { width: 100%; box-sizing: border-box; }
+.en-linea { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+.en-linea .campo { flex: 1; min-width: 140px; }
+.qr { display: block; margin: 0 auto; max-width: 100%; }
+.centro { text-align: center; word-break: break-all; }
+.validation-summary-errors { color: #b91c1c; }
+@media (max-width: 800px) { .app { display: block; } .app .lateral { position: static; width: auto; height: auto; } .app .menu { display: flex; flex-wrap: wrap; } }
+@media (max-width: 900px) {
+    .pagina { padding: 14px; }
+    .cabecera { padding: 14px; }
+    .pagina .mapa-layout { grid-template-columns: minmax(0, 1fr); }
+    .pagina .mapa-layout > * { min-width: 0; }
+}

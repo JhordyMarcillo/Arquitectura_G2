@@ -159,3 +159,9 @@ table.datos tr.enlace { cursor: pointer; }
     .rejilla-3, .rejilla-2, .acceso { grid-template-columns: 1fr; }
     .acceso-panel { display: none; }
 }
+
+/* ---- servicios del Mashup */
+.campo select, .panel select { width: 100%; height: 42px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 10px; font: inherit; background: #fff; }
+.lector { max-width: 340px; margin: 0 auto 8px; }
+.comercios { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.comercio { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; border: 1px solid var(--borde); border-radius: 12px; padding: 16px; }

@@ -46,8 +46,8 @@ public class VentanaPrincipal extends JFrame {
         super("EurekaBank");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setIconImage(VentanaLogin.imagenLogo());
-        setSize(1240, 780);
-        setMinimumSize(new Dimension(1080, 680));
+        setSize(1280, 860);
+        setMinimumSize(new Dimension(1080, 780));
         setLocationRelativeTo(null);
 
         JPanel raiz = new JPanel(new BorderLayout());
@@ -118,6 +118,16 @@ public class VentanaPrincipal extends JFrame {
         arriba.add(boton("deposito", "Deposito", "deposito", () -> mostrarOperacion(Operacion.DEPOSITO)));
         arriba.add(boton("retiro", "Retiro", "retiro", () -> mostrarOperacion(Operacion.RETIRO)));
         arriba.add(boton("transferencia", "Transferencia", "transferencia", () -> mostrarOperacion(Operacion.TRANSFERENCIA)));
+        arriba.add(Box.createVerticalStrut(14));
+        arriba.add(seccion("SERVICIOS"));
+        arriba.add(boton("conversion", "Conversion", "transferencia", () -> navegar("conversion", "Conversion de monedas",
+                "Tasas de cambio en linea (API Frankfurter).", PanelServicios.conversion(this))));
+        arriba.add(boton("qr", "Pagar con QR", "deposito", () -> navegar("qr", "Pagar con QR",
+                "Pago a comercios con codigo QR.", PanelServicios.pagoQr(this))));
+        arriba.add(boton("pagos", "Mis pagos", "historial", () -> navegar("pagos", "Mis pagos",
+                "Pagos realizados con codigo QR.", PanelServicios.pagos(this))));
+        arriba.add(boton("agencias", "Agencias", "banco", () -> navegar("agencias", "Agencias y rutas",
+                "Mapa de OpenStreetMap y rutas de OSRM.", new PanelAgencias(this))));
         barra.add(arriba, BorderLayout.NORTH);
         barra.add(tarjetaUsuario(), BorderLayout.SOUTH);
         return barra;

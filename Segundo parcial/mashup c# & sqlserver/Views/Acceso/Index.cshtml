@@ -1,0 +1,12 @@
+@model string?
+@{ ViewData["Title"] = "Iniciar sesion"; }
+<form method="post" class="tarjeta">
+    <img src="~/img/logo.svg" alt="" width="48" />
+    <h2>EurekaBank</h2>
+    @if (ViewBag.Error != null) { <div class="alerta error">@ViewBag.Error</div> }
+    <input type="hidden" name="returnUrl" value="@Model" />
+    <div class="campo"><label for="usuario">Usuario</label><input id="usuario" name="usuario" autocomplete="username" required autofocus /></div>
+    <div class="campo"><label for="clave">Clave</label><input id="clave" name="clave" type="password" autocomplete="current-password" required /></div>
+    <button class="boton primario ancho">Ingresar</button>
+    @Html.AntiForgeryToken()
+</form>

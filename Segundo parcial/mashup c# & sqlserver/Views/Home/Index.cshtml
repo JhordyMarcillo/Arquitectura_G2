@@ -1,0 +1,15 @@
+@model List<Cuenta>
+@{ ViewData["Title"] = "Cuentas"; }
+<section class="tarjeta">
+    <table class="datos">
+        <thead><tr><th>Cuenta</th><th>Titular</th><th>Tipo</th><th class="derecha">Saldo</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            <tr><td class="negrita">@c.NumeroCuenta</td><td>@c.Cliente!.NombreCompleto</td><td>@c.Tipo</td>
+                <td class="derecha">@c.Moneda @c.Saldo.ToString("N2")</td>
+                <td><a asp-controller="Cuentas" asp-action="Movimientos" asp-route-id="@c.IdCuenta">Movimientos y operaciones</a></td></tr>
+        }
+        </tbody>
+    </table>
+</section>

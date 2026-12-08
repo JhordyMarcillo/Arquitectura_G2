@@ -21,7 +21,10 @@ namespace ec.edu.monster.vistas
             ["alerta"] = "<circle cx='12' cy='12' r='10'/><path d='M12 8v4M12 16h.01'/>",
             ["arriba"] = "<path d='M12 19V5M5 12l7-7 7 7'/>",
             ["abajo"] = "<path d='M12 5v14M19 12l-7 7-7-7'/>",
-            ["recibo"] = "<path d='M4 2v20l3-2 3 2 3-2 3 2 3-2 1 1V2l-1 1-3-2-3 2-3-2-3 2-3-2Z'/><path d='M8 8h8M8 12h8M8 16h5'/>"
+            ["recibo"] = "<path d='M4 2v20l3-2 3 2 3-2 3 2 3-2 1 1V2l-1 1-3-2-3 2-3-2-3 2-3-2Z'/><path d='M8 8h8M8 12h8M8 16h5'/>",
+            ["cambio"] = "<path d='M3 7h14l-3-3M21 17H7l3 3'/><circle cx='7' cy='7' r='0.5'/><circle cx='17' cy='17' r='0.5'/>",
+            ["qr"] = "<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='3' y='14' width='7' height='7' rx='1'/><path d='M14 14h3v3M21 14v.01M14 21h3M21 17v4'/>",
+            ["mapa"] = "<path d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z'/><circle cx='12' cy='10' r='2.5'/>"
         };
 
         public static IHtmlContent Svg(string nombre) =>

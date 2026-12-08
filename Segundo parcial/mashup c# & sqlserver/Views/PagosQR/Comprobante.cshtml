@@ -1,0 +1,13 @@
+@model PagoQR
+@{ ViewData["Title"] = "Comprobante de pago"; }
+<section class="tarjeta">
+    <h2>Pago @Model.Estado</h2>
+    <table class="datos"><tbody>
+        <tr><td>Referencia</td><td>@Model.Referencia</td></tr>
+        <tr><td>Comercio</td><td>@Model.Solicitud!.Establecimiento!.NombreComercial</td></tr>
+        <tr><td>Cuenta de origen</td><td>@Model.CuentaOrigen!.NumeroCuenta</td></tr>
+        <tr><td>Importe</td><td class="negrita">USD @Model.Importe.ToString("N2")</td></tr>
+        <tr><td>Fecha</td><td>@DateTime.SpecifyKind(Model.FechaPagoUtc, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td></tr>
+    </tbody></table>
+    <p><button class="boton secundario" onclick="print()">Imprimir</button> <a href="/PagosQR/Historial">Ver historial</a></p>
+</section>

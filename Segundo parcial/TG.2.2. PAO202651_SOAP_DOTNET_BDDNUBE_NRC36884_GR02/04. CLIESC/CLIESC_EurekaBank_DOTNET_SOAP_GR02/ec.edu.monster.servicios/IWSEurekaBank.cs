@@ -28,6 +28,39 @@ namespace ec.edu.monster.servicios
         [OperationContract(Name = "registrarTransferencia")]
         Task<SoapRespuestaOperacion> RegistrarTransferenciaAsync(string token, string cuentaOrigen, string claveOrigen,
                 string cuentaDestino, decimal importe);
+
+        [OperationContract(Name = "listarMonedas")]
+        Task<SoapRespuestaMonedas> ListarMonedasAsync(string token);
+
+        [OperationContract(Name = "convertir")]
+        Task<SoapRespuestaConversion> ConvertirAsync(string token, string de, string a, decimal monto);
+
+        [OperationContract(Name = "convertirSaldo")]
+        Task<SoapRespuestaConversion> ConvertirSaldoAsync(string token, string cuenta, string a);
+
+        [OperationContract(Name = "listarComercios")]
+        Task<SoapRespuestaComercios> ListarComerciosAsync(string token);
+
+        [OperationContract(Name = "identificarQr")]
+        Task<SoapRespuestaComercio> IdentificarQrAsync(string token, string codigo);
+
+        [OperationContract(Name = "pagarConQr")]
+        Task<SoapRespuestaPago> PagarConQrAsync(string token, string codigo, string cuentaOrigen, string claveOrigen, decimal importe, string claveIdempotencia);
+
+        [OperationContract(Name = "listarPagos")]
+        Task<SoapRespuestaPagos> ListarPagosAsync(string token, string cuenta);
+
+        [OperationContract(Name = "consultarPago")]
+        Task<SoapRespuestaPago> ConsultarPagoAsync(string token, string referencia);
+
+        [OperationContract(Name = "listarAgencias")]
+        Task<SoapRespuestaAgencias> ListarAgenciasAsync(string token);
+
+        [OperationContract(Name = "calcularRutas")]
+        Task<SoapRespuestaRutas> ObtenerRutasAsync(string token, string codigoAgencia, double latitud, double longitud);
+
+        [OperationContract(Name = "obtenerImagenQr")]
+        Task<SoapRespuestaImagen> ObtenerImagenQrAsync(string token, string codigo);
     }
 
     public static class MensajesSoap

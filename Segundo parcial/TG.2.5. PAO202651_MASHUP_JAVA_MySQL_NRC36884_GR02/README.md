@@ -17,7 +17,7 @@ partes de la guía del docente (`TALLER MASHUP EUREKABANK JAVA_MySQL.docx`):
 | `03. BDD` | `01_esquema.sql`, `02_datos.sql` y `crear_bdd_nube.ps1` (crea la base en RDS y el usuario de la app) |
 | `04. SERVIDOR/EurekaBankMashup` | Proyecto Maven (WAR) para NetBeans: MVC con Servlets, JSP, Hibernate 7 / JPA 3.2 |
 | `05. DOCUMENTACION` | Informe Word, presentación, capturas y pruebas funcionales |
-| `MASHUP_JAVA_MySQL.sws` | Espacio de trabajo de PowerDesigner: abre los 5 proyectos UML y los 3 modelos de datos |
+| `MASHUP_JAVA_BDDNUBE_MYSQL_GR02.sws` | Espacio de trabajo de PowerDesigner: abre los 5 proyectos UML y los 3 modelos de datos |
 | `MENU_MASHUP.bat` | Menú: actualizar IP en AWS, login AWS, crear la base, levantar y detener el proyecto |
 
 ## Requisitos

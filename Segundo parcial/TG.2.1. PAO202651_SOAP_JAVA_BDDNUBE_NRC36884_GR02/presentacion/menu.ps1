@@ -1,4 +1,4 @@
-﻿# Menu de TG.1.1 (EurekaBank SOAP Java con MySQL en Amazon RDS).
+﻿# Menu de TG.2.1 (EurekaBank SOAP Java con MySQL en Amazon RDS).
 # Uso directo: menu.ps1 -Accion ip|login|servidor|consola|escritorio|web|movil|detener  [-Ip 192.168.1.20]
 param([string]$Accion = '', [string]$Ip = 'localhost')
 $ErrorActionPreference = 'Continue'
@@ -145,7 +145,7 @@ while ($true) {
     Clear-Host
     Write-Host ''
     Write-Host '  =================================================='
-    Write-Host '    TG.1.1  EUREKABANK SOAP JAVA - BDD EN LA NUBE'
+    Write-Host '    TG.2.1  EUREKABANK SOAP JAVA - BDD EN LA NUBE'
     Write-Host '    MySQL en Amazon RDS (us-east-2)  |  GR02'
     Write-Host '  =================================================='
     Write-Host '    1. Actualizar IP en AWS'

@@ -1,4 +1,4 @@
-# TG.1.3 RESTful Java con BDD en la nube: EurekaBank
+# TG.2.3 RESTful Java con BDD en la nube: EurekaBank
 
 | Dato | Valor |
 |---|---|

@@ -3,9 +3,9 @@
 Cliente **web** EurekaBank (RESTful Java) con **JSP + Servlets (Jakarta EE 10)** para Payara. Usa el mismo CSS y logo que los clientes web .NET, asi que se ve igual: login dividido, barra lateral, tarjetas, historial y comprobante.
 
 ## Ejecutar
-`mvn package` y desplegar `target/CLIWEB_EurekaBank_JAVA_RESTFUL_GR02.war` en Payara (o **Run** en NetBeans). Abrir `http://localhost:8080/CLIWEB_EurekaBank_JAVA_RESTFUL_GR02`.
+`mvn package` y desplegar `target/CLIWEB_EurekaBank_JAVA_RESTFUL_GR02.war` en Payara (o **Run** en NetBeans). Abrir `http://localhost:9180/CLIWEB_EurekaBank_JAVA_RESTFUL_GR02`.
 
-Servidor por defecto (`web.xml`, parámetro `urlServidor`): `http://localhost:8080/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank`. También funciona con el servidor REST .NET del TI.1.4 (`http://localhost:5080/api/eurekabank`): basta cambiar la URL en el inicio de sesión.
+Servidor por defecto (`web.xml`, parámetro `urlServidor`): `http://localhost:9180/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank`. También funciona con el servidor REST .NET del TI.1.4 (`http://localhost:5080/api/eurekabank`): basta cambiar la URL en el inicio de sesión.
 
 ## Funcionalidad
 - Inicio de sesión con usuario de empleado (prueba: **MONSTER / Monster9**) y **URL del servidor editable**, que se recuerda.

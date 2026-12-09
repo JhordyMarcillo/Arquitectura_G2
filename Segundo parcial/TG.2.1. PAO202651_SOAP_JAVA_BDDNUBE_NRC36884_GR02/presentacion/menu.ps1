@@ -4,8 +4,9 @@ param([string]$Accion = '', [string]$Ip = 'localhost')
 $ErrorActionPreference = 'Continue'
 $Raiz = Split-Path $PSScriptRoot -Parent
 $Sufijo = 'EurekaBank_JAVA_SOAP_NUBE_GR02'
-$Region = 'us-east-2'
-$GrupoSeguridad = 'gpcaceres-rds-sg'
+$Region = 'us-east-1'
+$Dominio = 'eurekarest'
+$GrupoSeguridad = 'sg-0afa01e19a3b63b69'
 
 $aws = 'C:\Program Files\Amazon\AWSCLIV2\aws.exe'
 if (-not (Test-Path $aws)) { $aws = 'aws' }
@@ -17,7 +18,7 @@ $asadmin = @($env:PAYARA_HOME, "$env:USERPROFILE\Payara_Server", "$env:USERPROFI
     Where-Object { $_ -and (Test-Path "$_\bin\asadmin.bat") } | Select-Object -First 1 | ForEach-Object { "$_\bin\asadmin.bat" }
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 
-function Url { "http://${Ip}:8080/WS_$Sufijo/WSEurekaBank" }
+function Url { "http://${Ip}:9180/WS_$Sufijo/WSEurekaBank" }
 function Carpeta($tipo, $prefijo) { Join-Path $Raiz "$tipo\${prefijo}_$Sufijo" }
 
 function Compilar($carpeta) {
@@ -39,7 +40,7 @@ function Actualizar-Ip {
     & $aws sts get-caller-identity --output text 2>$null | Out-Null
     if ($LASTEXITCODE -ne 0) { Write-Host 'La sesion de AWS vencio. Use la opcion 2 (Login AWS).' -ForegroundColor Yellow; return }
     $miIp = (Invoke-RestMethod 'https://checkip.amazonaws.com').Trim()
-    $sg = & $aws ec2 describe-security-groups --region $Region --filters "Name=group-name,Values=$GrupoSeguridad" --query 'SecurityGroups[0].GroupId' --output text
+    $sg = $GrupoSeguridad
     $r = & $aws ec2 authorize-security-group-ingress --region $Region --group-id $sg --protocol tcp --port 3306 --cidr "$miIp/32" 2>&1
     if ($LASTEXITCODE -eq 0) { Write-Host "Acceso agregado para $miIp" }
     elseif ("$r" -match 'Duplicate') { Write-Host "La IP $miIp ya tenia acceso" }
@@ -48,29 +49,23 @@ function Actualizar-Ip {
 
 function Encender-Payara {
     if (-not $asadmin) { Write-Host 'No se encontro Payara (defina PAYARA_HOME).' -ForegroundColor Red; return $false }
-    $archivo = Join-Path $Raiz '03. BDD\.env'
-    if (-not (Test-Path -LiteralPath $archivo)) { Write-Host 'Falta "03. BDD\.env": ejecute cargar_bdd_nube.ps1.' -ForegroundColor Red; return $false }
-    # Payara recibe la conexion por variables de entorno: hay que reiniciarlo para que las lea
-    Get-Content -LiteralPath $archivo | Where-Object { $_ -match '^(DB_\w+)=(.*)$' } | ForEach-Object { Set-Item "Env:$($matches[1])" $matches[2] }
-    & $asadmin --interactive=false stop-domain domain1 2>&1 | Out-Null
-    Start-Sleep -Seconds 2
-    $ocupado = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($ocupado) {
-        $prog = (Get-Process -Id $ocupado.OwningProcess -ErrorAction SilentlyContinue).Name
-        Write-Host "El puerto 8080 esta ocupado por '$prog'. Cierrelo y vuelva a intentar." -ForegroundColor Red
-        return $false
-    }
-    # Sin tuberia: el dominio hereda la salida y la dejaria abierta
+    $archivo = @((Join-Path $Raiz '03. BDD\.env'), "$env:USERPROFILE\.aws\rds-arqg2-eurekabank-rest.txt") |
+        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if (-not $archivo) { Write-Host 'Falta el archivo de la clave: pida rds-arqg2-eurekabank-rest.txt y copielo en %USERPROFILE%\.aws' -ForegroundColor Red; return $false }
+    $datos = @{}
+    Get-Content -LiteralPath $archivo | Where-Object { $_ -match '^(\w+)=(.*)$' } | ForEach-Object { $datos[$matches[1]] = $matches[2] }
+    $env:DB_USER = if ($datos.DB_USER) { $datos.DB_USER } else { $datos.USUARIO }
+    $env:DB_PASSWORD = if ($datos.DB_PASSWORD) { $datos.DB_PASSWORD } else { $datos.PASSWORD }
+    $env:DB_URL = "jdbc:mysql://arqg2-mysql.c03ae0mmmpir.$Region.rds.amazonaws.com:3306/eurekabank?sslMode=REQUIRED&fallbackToSystemKeyStore=false&serverTimezone=America/Guayaquil"
+    # dominio propio (HTTP 9180): no toca domain1 ni el puerto 8080
+    & $asadmin --interactive=false stop-domain $Dominio 2>&1 | Out-Null
+    & $asadmin --interactive=false delete-domain $Dominio 2>&1 | Out-Null
+    & $asadmin --interactive=false create-domain --user admin --nopassword=true --portbase 9100 $Dominio 2>&1 | Out-Null
     Write-Host 'Encendiendo Payara ...'
-    # Payara responde antes de cargar sus aplicaciones; desplegar en ese momento las deja en error.
-    # El mensaje NCLS-JMX-00005 del registro indica que ya termino.
-    $registro = Join-Path (Split-Path (Split-Path $asadmin)) 'glassfish\domains\domain1\logs\server.log'
-    $desde = Get-Date
-    Start-Process $asadmin -ArgumentList '--interactive=false', 'start-domain', 'domain1' -WindowStyle Hidden
-    for ($i = 0; $i -lt 60; $i++) {
+    Start-Process $asadmin -ArgumentList '--interactive=false', 'start-domain', $Dominio -WindowStyle Hidden -Wait
+    for ($i = 0; $i -lt 40; $i++) {
+        if (Get-NetTCPConnection -LocalPort 9148 -State Listen -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 5; return $true }
         Start-Sleep -Seconds 3
-        $ultima = Select-String -LiteralPath $registro -Pattern '^\[([\dT:.-]{23}).*NCLS-JMX-00005' -ErrorAction SilentlyContinue | Select-Object -Last 1
-        if ($ultima -and [datetime]$ultima.Matches[0].Groups[1].Value -gt $desde) { Start-Sleep -Seconds 3; return $true }
     }
     Write-Host 'Payara no termino de encender.' -ForegroundColor Red
     return $false
@@ -78,33 +73,33 @@ function Encender-Payara {
 
 function Desplegar($carpeta, $nombre) {
     $war = Get-ChildItem -LiteralPath "$carpeta\target" -Filter *.war | Select-Object -First 1
-    & $asadmin --interactive=false deploy --force=true --name $nombre --contextroot $nombre $war.FullName 2>&1 | Select-Object -Last 1 | Out-Host
+    & $asadmin --interactive=false --port 9148 deploy --force=true --name $nombre --contextroot $nombre $war.FullName 2>&1 | Select-Object -Last 1 | Out-Host
 }
 
 function Servidor {
-    $c = Carpeta '01. SERVIDOR' 'WS'
+    $c = Carpeta '04. SERVIDOR' 'WS'
     if (-not (Compilar $c)) { return }
     if (-not (Encender-Payara)) { return }
     Desplegar $c "WS_$Sufijo"
-    try { $r = Invoke-WebRequest -UseBasicParsing "http://localhost:8080/WS_$Sufijo/WSEurekaBank?wsdl" -TimeoutSec 40; Write-Host "Servidor listo (WSDL HTTP $($r.StatusCode))" -ForegroundColor Green }
+    try { $r = Invoke-WebRequest -UseBasicParsing "http://localhost:9180/WS_$Sufijo/WSEurekaBank?wsdl" -TimeoutSec 40; Write-Host "Servidor listo (WSDL HTTP $($r.StatusCode))" -ForegroundColor Green }
     catch { Write-Host "El servidor no respondio: $($_.Exception.Message)" -ForegroundColor Red }
     $mia = (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1).IPv4Address.IPAddress
     Write-Host "IP de este equipo para los clientes: $mia"
 }
 
 function Consola {
-    $c = Carpeta '02. CLICON' 'CLICON'
+    $c = Carpeta '04. CLICON' 'CLICON'
     if (Compilar $c) { Start-Process cmd -ArgumentList '/k', "chcp 65001 >nul & java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -jar `"$((Jar $c).FullName)`" $(Url)" }
 }
 
 function Escritorio {
-    $c = Carpeta '02. CLIESC' 'CLIESC'
+    $c = Carpeta '04. CLIESC' 'CLIESC'
     if (Compilar $c) { Start-Process javaw -ArgumentList '-jar', "`"$((Jar $c).FullName)`"", (Url) }
 }
 
 function Web {
-    $c = Carpeta '02. CLIWEB' 'CLIWEB'
-    if (Compilar $c) { Desplegar $c "CLIWEB_$Sufijo"; Start-Process "http://localhost:8080/CLIWEB_$Sufijo" }
+    $c = Carpeta '04. CLIWEB' 'CLIWEB'
+    if (Compilar $c) { Desplegar $c "CLIWEB_$Sufijo"; Start-Process "http://localhost:9180/CLIWEB_$Sufijo" }
 }
 
 function Movil {
@@ -116,15 +111,15 @@ function Movil {
     }
     Remove-Item Env:ANDROID_SDK_ROOT -ErrorAction SilentlyContinue
     $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-    Push-Location -LiteralPath (Carpeta '02. CLIMOV' 'CLIMOV')
+    Push-Location -LiteralPath (Carpeta '04. CLIMOV' 'CLIMOV')
     & .\gradlew.bat installDebug --console=plain | Select-Object -Last 3 | Out-Host
     Pop-Location
-    & $adb -s $cel shell am start -S -n ec.edu.monster.eurekabank.soapjavanube/ec.edu.monster.vistas.ActividadLogin --es urlServidor "http://${destino}:8080/WS_$Sufijo/WSEurekaBank" | Out-Null
+    & $adb -s $cel shell am start -S -n ec.edu.monster.eurekabank.soapjavanube/ec.edu.monster.vistas.ActividadLogin --es urlServidor "http://${destino}:9180/WS_$Sufijo/WSEurekaBank" | Out-Null
     Write-Host "Aplicacion abierta en $cel (servidor $destino)"
 }
 
 function Detener {
-    foreach ($n in "CLIWEB_$Sufijo", "WS_$Sufijo") { & $asadmin --interactive=false undeploy $n 2>&1 | Select-Object -Last 1 | Out-Host }
+    foreach ($n in "CLIWEB_$Sufijo", "WS_$Sufijo") { & $asadmin --interactive=false --port 9148 undeploy $n 2>&1 | Select-Object -Last 1 | Out-Host }
 }
 
 function Ejecutar($a) {
@@ -146,7 +141,7 @@ while ($true) {
     Write-Host ''
     Write-Host '  =================================================='
     Write-Host '    TG.2.1  EUREKABANK SOAP JAVA - BDD EN LA NUBE'
-    Write-Host '    MySQL en Amazon RDS (us-east-2)  |  GR02'
+    Write-Host '    MySQL en Amazon RDS (us-east-1)  |  GR02'
     Write-Host '  =================================================='
     Write-Host '    1. Actualizar IP en AWS'
     Write-Host '    2. Login AWS'

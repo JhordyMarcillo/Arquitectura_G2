@@ -50,8 +50,15 @@ public class ServicioEurekaBankSoap implements IServicioEurekaBank {
         return urlServidor;
     }
 
+    /** Si solo se escribe la IP (cambia segun la red) se arma la direccion completa. */
+    private static String completarUrl(String texto) {
+        String valor = texto == null ? "" : texto.trim();
+        return valor.isEmpty() || valor.contains("/") ? valor : URL_POR_DEFECTO.replace("localhost", valor);
+    }
+
     @Override
     public void setUrlServidor(String url) {
+        url = completarUrl(url);
         String limpia = url == null ? "" : url.trim();
         urlServidor = limpia.endsWith("/") ? limpia.substring(0, limpia.length() - 1) : limpia;
     }

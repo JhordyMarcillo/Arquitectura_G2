@@ -8,7 +8,7 @@ Cliente **web** EurekaBank (RESTful .NET) en **ASP.NET Core Razor Pages (.NET 10
 ```bash
 dotnet run --project CLIWEB_EurekaBank_DOTNET_RESTFUL_GR02
 ```
-Abrir `http://localhost:5180` (escucha en `0.0.0.0`, accesible desde la red local). Servidor por defecto (`appsettings.json`): `http://localhost:5080/api/eurekabank`. También funciona con el servidor REST Java del TI.1.3 (`http://localhost:8080/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank`): basta cambiar la URL en el inicio de sesión.
+Abrir `http://localhost:5090` (escucha en `0.0.0.0`, accesible desde la red local). Servidor por defecto (`appsettings.json`): `http://localhost:5080/api/eurekabank`. También funciona con el servidor REST Java del TI.1.3 (`http://localhost:9180/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank`): basta cambiar la URL en el inicio de sesión.
 
 ## Funcionalidad
 - Inicio de sesión con usuario de empleado (prueba: **MONSTER / Monster9**) y **URL del servidor editable**, que se recuerda.

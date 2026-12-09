@@ -8,7 +8,7 @@ Cliente de **escritorio** EurekaBank (RESTful .NET) en **WPF (.NET 10)** con est
 ```bash
 dotnet run --project CLIESC_EurekaBank_DOTNET_RESTFUL_GR02
 ```
-También se abre desde Visual Studio. Servidor por defecto: `http://localhost:5080/api/eurekabank`. También funciona con el servidor REST Java del TI.1.3 (`http://localhost:8080/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank`): basta cambiar la URL en el inicio de sesión.
+También se abre desde Visual Studio. Servidor por defecto: `http://localhost:5080/api/eurekabank`. También funciona con el servidor REST Java del TI.1.3 (`http://localhost:9180/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank`): basta cambiar la URL en el inicio de sesión.
 
 ## Funcionalidad
 - Inicio de sesión con usuario de empleado (prueba: **MONSTER / Monster9**) y **URL del servidor editable**, que se recuerda.

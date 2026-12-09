@@ -7,9 +7,9 @@ Cliente de **consola** EurekaBank (RESTful Java) con Maven: banner, menu numerad
 mvn package
 java -jar target/CLICON_EurekaBank_JAVA_RESTFUL_GR02.jar
 # o indicando el servidor:
-java -jar target/CLICON_EurekaBank_JAVA_RESTFUL_GR02.jar http://localhost:8080/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank
+java -jar target/CLICON_EurekaBank_JAVA_RESTFUL_GR02.jar http://localhost:9180/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank
 ```
-También con **Run** en NetBeans. Servidor por defecto: `http://localhost:8080/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank`. También funciona con el servidor REST .NET del TI.1.4 (`http://localhost:5080/api/eurekabank`): basta cambiar la URL en el inicio de sesión.
+También con **Run** en NetBeans. Servidor por defecto: `http://localhost:9180/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank`. También funciona con el servidor REST .NET del TI.1.4 (`http://localhost:5080/api/eurekabank`): basta cambiar la URL en el inicio de sesión.
 
 ## Funcionalidad
 - Inicio de sesión con usuario de empleado (prueba: **MONSTER / Monster9**) y **URL del servidor editable**, que se recuerda.

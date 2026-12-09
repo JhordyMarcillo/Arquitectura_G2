@@ -14,12 +14,17 @@ namespace ec.edu.monster.servicios
         private string urlServidor = URL_POR_DEFECTO;
         private ChannelFactory<IWSEurekaBank>? fabrica;
 
+        /// <summary>Si solo se escribe la IP (cambia segun la red) se arma la direccion completa.</summary>
+        private static string CompletarUrl(string texto) =>
+            texto.Length == 0 || texto.Contains('/') ? texto
+            : new UriBuilder(URL_POR_DEFECTO) { Host = texto }.Uri.ToString();
+
         public string UrlServidor
         {
             get => urlServidor;
             set
             {
-                urlServidor = value.Trim();
+                urlServidor = CompletarUrl(value.Trim());
                 fabrica?.Abort();
                 fabrica = null;
             }

@@ -10,7 +10,7 @@ dotnet run --project CLICON_EurekaBank_DOTNET_RESTFUL_GR02
 # o indicando el servidor:
 dotnet run --project CLICON_EurekaBank_DOTNET_RESTFUL_GR02 -- http://localhost:5080/api/eurekabank
 ```
-Servidor por defecto: `http://localhost:5080/api/eurekabank`. También funciona con el servidor REST Java del TI.1.3 (`http://localhost:8080/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank`): basta cambiar la URL en el inicio de sesión.
+Servidor por defecto: `http://localhost:5080/api/eurekabank`. También funciona con el servidor REST Java del TI.1.3 (`http://localhost:9180/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank`): basta cambiar la URL en el inicio de sesión.
 
 ## Funcionalidad
 - Inicio de sesión con usuario de empleado (prueba: **MONSTER / Monster9**) y **URL del servidor editable**, que se recuerda.

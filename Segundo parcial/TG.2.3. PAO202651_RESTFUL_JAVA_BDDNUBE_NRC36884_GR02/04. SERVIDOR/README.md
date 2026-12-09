@@ -5,7 +5,7 @@ Servicio REST de EurekaBank en **Jakarta EE 10 (JAX-RS)**, desplegado en **Payar
 ## Ejecutar
 1. **Base de datos:** cargar los scripts de `03. BDD` en la instancia RDS y definir `DB_URL`, `DB_USER` y `DB_PASSWORD` en el proceso de Payara (ver `03. BDD/README.md`).
 2. **NetBeans:** abrir `WS_EurekaBank_JAVA_RESTFUL_GR02`, elegir **Run** con Payara como servidor. Para hacerlo a mano: `mvn package` y copiar `target/WS_EurekaBank_JAVA_RESTFUL_GR02.war` a la carpeta de autodespliegue de Payara.
-3. **URL base:** `http://localhost:8080/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank` (con el dominio `eurekarest` de este trabajo, `http://localhost:9180/...`; así no se toca `domain1` ni lo que ya use el 8080).
+3. **URL base:** `http://localhost:9180/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank` (con el dominio `eurekarest` de este trabajo, `http://localhost:9180/...`; así no se toca `domain1` ni lo que ya use el 8080).
 
 Ejemplo con un dominio propio y las variables de RDS (PowerShell):
 ```powershell

@@ -1,4 +1,4 @@
--- Datos de carga. Fechas del Mundial en 2030 (tercera fecha: 2030-06-24). Ejecutar despues de 01_Crea_BD.sql
+-- Datos de carga. Fechas del Mundial en 2030 (tercera fecha: 2030-06-24). Ejecutar despues de DDL/01_Crea_BD.sql
 SET NAMES utf8mb4;
 
 USE ticketpremium_db;

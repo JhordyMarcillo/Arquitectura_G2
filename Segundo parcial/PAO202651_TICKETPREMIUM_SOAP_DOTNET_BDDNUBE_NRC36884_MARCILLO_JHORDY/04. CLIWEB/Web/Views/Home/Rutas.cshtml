@@ -1,0 +1,7 @@
+@model List<Ruta>
+@{ var p = (Partido)ViewBag.Partido; }
+<h2>@(p == null ? "Rutas" : "Cómo llegar a " + p.Estadio)</h2>
+<script>window.alElegirRuta = function (s) { location.href = location.pathname + '?p=' + s; };</script>
+<div class="mapa">@Html.Raw(ViewBag.Mapa)</div>
+@if (ViewBag.Calculado == true && Model.Count == 0) { <p class="msg">No hay camino por carretera entre esos dos puntos.</p> }
+@foreach (var r in Model) { <details class="tarjeta"><summary>@r.ToString()</summary><ol>@foreach (var i in r.Indicaciones) { <li>@i</li> }</ol></details> }

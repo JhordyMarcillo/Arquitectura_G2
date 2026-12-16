@@ -1,0 +1,18 @@
+TICKETPREMIUM - ARRANQUE RAPIDO
+Todas las PC en la misma red Wi-Fi y con Java 17 o superior.
+
+PC del servidor (copiar TODA la carpeta del proyecto, incluido "03. BDD\.env")
+  Doble clic en 1-SERVIDOR.bat. Levanta el servidor y la web. Anotar su IP.
+
+PC de los clientes (basta copiar la carpeta "06. ARRANQUE")
+  Web:        abrir en el navegador http://IP_DEL_SERVIDOR:5610  (no se instala nada)
+              o 2-WEB.bat para levantar la web en esa PC
+  Escritorio: 3-ESCRITORIO.bat y escribir la IP
+  Consola:    4-CONSOLA.bat y escribir la IP
+  Movil:      instalar TicketPremium.apk y escribir la IP al ingresar
+
+Usuarios: maria.garcia@email.com / Cliente9    monster@ticketpremium.com / Monster9
+
+Si no conecta:
+  - Firewall de la PC del servidor: permitir Java (puertos 5600 y 5610).
+  - La base de AWS debe estar encendida y permitir la red donde esta el servidor.

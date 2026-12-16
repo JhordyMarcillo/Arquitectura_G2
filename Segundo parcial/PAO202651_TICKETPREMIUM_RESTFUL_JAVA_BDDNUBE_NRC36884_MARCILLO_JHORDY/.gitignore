@@ -1,0 +1,8 @@
+.env
+target/
+.gradle/
+local.properties
+*_QR.png
+06. ARRANQUE/*.jar
+06. ARRANQUE/*.apk
+06. ARRANQUE/servidor.txt

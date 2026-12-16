@@ -1,0 +1,6 @@
+@model string
+<h2>Administración</h2>
+<div class="pestanas">
+ @foreach (var t in new[] { "Partidos", "Estadios", "Localidades", "Paises", "Clientes", "FormasPago" }) { <a href="/Admin/Tabla/@t" class="@(t == Model ? "activo" : "")">@t</a> }
+ <a href="/Admin/Reporte" class="@(Model == "Reporte" ? "activo" : "")">Reporte de ventas</a>
+</div>

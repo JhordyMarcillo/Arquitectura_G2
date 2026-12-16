@@ -14,10 +14,16 @@ import java.util.List;
 public class RepositorioMovimiento {
 
     private static final String SQL_LISTAR = """
-            SELECT mv.int_movinumero, mv.dtt_movifecha, mv.chr_tipocodigo, t.vch_tipodescripcion,
+            SELECT mv.int_movinumero, mv.dtt_movifecha, mv.chr_tipocodigo,
+                   COALESCE(d.vch_detalle,
+                            CASE WHEN mv.chr_tipocodigo = '012' THEN CONCAT('Pagado con QR en ',
+                                 (SELECT c.vch_comenombre FROM Comercio c WHERE c.chr_cuencodigo = mv.chr_cuenreferencia LIMIT 1)) END,
+                            t.vch_tipodescripcion) AS vch_tipodescripcion,
                    t.vch_tipoaccion, mv.dec_moviimporte, mv.chr_cuenreferencia
             FROM Movimiento mv
             JOIN TipoMovimiento t ON t.chr_tipocodigo = mv.chr_tipocodigo
+            LEFT JOIN MovimientoDetalle d ON d.chr_cuencodigo = mv.chr_cuencodigo
+                 AND d.int_movinumero = mv.int_movinumero AND mv.chr_tipocodigo = '013'
             WHERE mv.chr_cuencodigo = ?
             ORDER BY mv.int_movinumero
             """;
@@ -39,6 +45,17 @@ public class RepositorioMovimiento {
                 }
                 return movimientos;
             }
+        }
+    }
+
+    /** Texto propio de un movimiento (por ejemplo, el resultado de un cambio de divisas). */
+    public void insertarDetalle(Connection conexion, String cuenta, int numero, String detalle) throws SQLException {
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+                "INSERT INTO MovimientoDetalle (chr_cuencodigo, int_movinumero, vch_detalle) VALUES (?, ?, ?)")) {
+            sentencia.setString(1, cuenta);
+            sentencia.setInt(2, numero);
+            sentencia.setString(3, detalle);
+            sentencia.executeUpdate();
         }
     }
 

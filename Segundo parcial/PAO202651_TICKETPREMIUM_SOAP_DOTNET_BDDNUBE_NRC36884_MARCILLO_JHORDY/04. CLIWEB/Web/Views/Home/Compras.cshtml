@@ -1,0 +1,42 @@
+@model List<Factura>
+<style>
+ .boleto{display:block;color:var(--texto);background:linear-gradient(160deg,#14264a,#0d1a35);border:1px solid var(--borde);border-left:6px solid var(--oro);border-radius:12px;padding:18px 22px}
+ .boleto:hover{border-color:var(--oro)}
+ .boleto .chip{display:inline-block;background:#26324a;color:var(--oro);border-radius:12px;padding:4px 10px;font:700 12px ui-monospace,monospace}
+ .boleto .equipos{margin:12px 0 8px;font:700 17px Oswald,sans-serif}
+ .boleto small{display:block;color:var(--suave);text-transform:uppercase;font-size:11px;margin-top:10px}
+ .boleto .codigo{font:700 18px ui-monospace,monospace}
+ .boleto .pie{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px dashed var(--borde);margin-top:14px}
+ .boleto .precio{font:700 24px ui-monospace,monospace;color:var(--oro)}
+</style>
+<h2>✉ Mis compras</h2>
+@if (Model.Count == 0) { <p>Todavía no tiene compras.</p> }
+else
+{
+  var partidos = (Dictionary<string, Partido>)ViewBag.Partidos;
+  <div class="rejilla">
+  @foreach (var f in Model)
+  {
+    foreach (var l in f.Lineas)
+    {
+      partidos.TryGetValue(l.PartidoCodigo, out var p);
+      <a class="boleto" href="/Home/Compra/@f.Numero">
+        <span class="chip">#@f.Numero</span>
+        <div class="equipos">
+          @if (p != null) { <img class="mini" src="@Banderas.Url(p.Local)" alt=""> @p.Local <span class="vs">VS</span> <img class="mini" src="@Banderas.Url(p.Visitante)" alt=""> @p.Visitante }
+          else { @l.Partido }
+        </div>
+        @if (p != null) { <div class="suave">@p.Grupo</div> }
+        <small>Asiento</small><div class="codigo">@l.Asiento</div>
+        <small>Ocupa</small><div>@l.Ocupante</div>
+        <small>Localidad</small><div>@l.Localidad</div>
+        <small>Estadio</small><div>@(p?.Estadio)</div>
+        <div class="pie">
+          <div><small>@f.Fecha.ToString("dd/MM/yyyy HH:mm")</small><small style="color:@(f.Estado == "PAGADA" ? "#66bb6a" : "#f9a825")">@f.FormaPago · @f.Estado</small></div>
+          <span class="precio">$@l.Precio.ToString("0.00")</span>
+        </div>
+      </a>
+    }
+  }
+  </div>
+}

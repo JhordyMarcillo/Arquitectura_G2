@@ -51,3 +51,12 @@ CREATE TABLE IF NOT EXISTS Agencia (
     vch_agenservicios VARCHAR(120),
     vch_agenestado    VARCHAR(15)   NOT NULL DEFAULT 'ACTIVA'
 );
+
+-- Detalle de movimientos: resultado de los cambios de divisas (el saldo no cambia)
+CREATE TABLE IF NOT EXISTS MovimientoDetalle (
+    chr_cuencodigo  CHAR(8)      NOT NULL,
+    int_movinumero  INTEGER      NOT NULL,
+    vch_detalle     VARCHAR(100) NOT NULL,
+    PRIMARY KEY (chr_cuencodigo, int_movinumero)
+);
+INSERT IGNORE INTO TipoMovimiento VALUES ('013', 'Cambio de divisas', 'INGRESO', 'ACTIVO');

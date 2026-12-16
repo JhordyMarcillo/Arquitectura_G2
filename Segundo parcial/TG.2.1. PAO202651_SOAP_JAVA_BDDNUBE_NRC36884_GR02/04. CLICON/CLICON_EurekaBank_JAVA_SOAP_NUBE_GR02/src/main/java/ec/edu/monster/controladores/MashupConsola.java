@@ -98,7 +98,17 @@ public class MashupConsola {
 
     public void rutas() throws IOException, ExcepcionServicio {
         agencias();
-        String codigo = lector.leer("Codigo de la agencia:").toUpperCase();
+        String codigo = lector.leer("Codigo de la agencia (o X para otro destino):").toUpperCase();
+        if (codigo.equals("X")) {
+            try {
+                double la = Double.parseDouble(lector.leer("Latitud de llegada (ej. -0.1807):"));
+                double lo = Double.parseDouble(lector.leer("Longitud de llegada (ej. -78.4678):"));
+                codigo = String.format(java.util.Locale.ROOT, "PUNTO:%.6f,%.6f", la, lo);
+            } catch (NumberFormatException e) {
+                linea("Coordenadas no validas.");
+                return;
+            }
+        }
         VistaConsola.opcion(1, "Plaza Grande (centro de Quito)");
         VistaConsola.opcion(2, "Parque La Carolina");
         VistaConsola.opcion(3, "Terminal Quitumbe");
@@ -127,6 +137,50 @@ public class MashupConsola {
         for (String paso : elegida.indicaciones) {
             linea(String.format("%2d. %s", n++, paso));
         }
+        seguirRecorrido(elegida);
+    }
+
+    /** La consola no tiene GPS: se escribe la posicion actual y se informa cuanto falta por la ruta. */
+    private void seguirRecorrido(DatosRuta ruta) throws IOException {
+        while (ruta.trazado.size() > 1) {
+            String texto = lector.leer("Posicion actual latitud,longitud (Enter para salir):").trim();
+            if (texto.isEmpty()) {
+                return;
+            }
+            try {
+                String[] p = texto.split(",");
+                linea(faltante(ruta, Double.parseDouble(p[0].trim()), Double.parseDouble(p[1].trim())));
+            } catch (RuntimeException e) {
+                linea("Escriba dos numeros separados por coma, por ejemplo -0.2000,-78.4900");
+            }
+        }
+    }
+
+    private String faltante(DatosRuta ruta, double lat, double lon) {
+        java.util.List<Punto> t = ruta.trazado;
+        int cerca = 0;
+        for (int i = 1; i < t.size(); i++) {
+            if (metros(lat, lon, t.get(i)) < metros(lat, lon, t.get(cerca))) {
+                cerca = i;
+            }
+        }
+        Punto fin = t.get(t.size() - 1);
+        if (metros(lat, lon, fin) < 40) {
+            return "Ha llegado a su destino.";
+        }
+        double resto = metros(lat, lon, t.get(cerca));
+        for (int i = cerca; i + 1 < t.size(); i++) {
+            resto += metros(t.get(i).latitud, t.get(i).longitud, t.get(i + 1));
+        }
+        double min = ruta.distanciaMetros > 0 ? ruta.duracionSegundos * resto / ruta.distanciaMetros / 60 : 0;
+        return "Faltan " + (resto >= 1000 ? String.format("%.1f km", resto / 1000) : Math.round(resto) + " m")
+                + " (aprox. " + Math.round(min) + " min)";
+    }
+
+    private static double metros(double lat, double lon, Punto p) {
+        double x = Math.toRadians(p.longitud - lon) * Math.cos(Math.toRadians((lat + p.latitud) / 2));
+        double y = Math.toRadians(p.latitud - lat);
+        return Math.sqrt(x * x + y * y) * 6371000;
     }
 
     /** Mapa de texto: O = partida, A = agencia, * = recorrido. */

@@ -221,8 +221,8 @@ public class WSEurekaBank {
             @WebParam(name = "a", targetNamespace = EspacioNombres.WS) String a) {
 
         return ejecutar(RespuestaConversion::new, () -> {
-            validarSesion(token);
-            return conversion.convertirSaldo(cuenta, a);
+            SesionEmpleado sesion = validarSesion(token);
+            return conversion.convertirSaldo(cuenta, a, sesion.codigoEmpleado());
         });
     }
 

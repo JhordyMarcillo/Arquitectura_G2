@@ -27,7 +27,7 @@ namespace ec.edu.monster.controladores.api
         public ActionResult<RespuestaConversion> Convertir([FromBody] SolicitudConversion solicitud) => Ok(servicioConversion.Convertir(solicitud));
 
         [HttpGet("cuentas/{cuenta}/conversion")]
-        public ActionResult<RespuestaConversion> ConvertirSaldo(string cuenta, [FromQuery] string? a) => Ok(servicioConversion.ConvertirSaldo(cuenta, a));
+        public ActionResult<RespuestaConversion> ConvertirSaldo(string cuenta, [FromQuery] string? a) => Ok(servicioConversion.ConvertirSaldo(cuenta, a, Sesion.CodigoEmpleado));
 
         // ---------------------------------------------------------------- pagos con QR
 

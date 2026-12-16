@@ -1,0 +1,15 @@
+<div class="tarjeta dos" style="padding:36px;align-items:center">
+ <div>
+  <h1 style="font-size:52px;line-height:1.05;margin:0">Mundial de Fútbol<br><span style="color:var(--oro)">2030</span></h1>
+  <p class="suave" style="font-size:15px">Vive la emoción del torneo más grande del planeta. Reserva tus boletos en los estadios más icónicos de Norteamérica.</p>
+  <div style="display:flex;gap:34px;margin:22px 0">
+   @foreach (var (n, t) in new[] { (3, "Países sede"), (48, "Selecciones"), (104, "Partidos"), (16, "Estadios") })
+   { <div><div style="font:700 40px Oswald,sans-serif;color:var(--oro)">@n</div><div class="suave">@t</div></div> }
+  </div>
+  <a class="boton" href="/Home/Partidos">Ver partidos disponibles</a>
+ </div>
+ <div style="text-align:center">
+  @if (System.IO.File.Exists(System.IO.Path.Combine("wwwroot", "img", "portada.png"))) { <img src="/img/portada.png" alt="Portada" style="max-width:100%;border-radius:14px"> }
+  else { <partial name="_Mascotas" /> }
+ </div>
+</div>

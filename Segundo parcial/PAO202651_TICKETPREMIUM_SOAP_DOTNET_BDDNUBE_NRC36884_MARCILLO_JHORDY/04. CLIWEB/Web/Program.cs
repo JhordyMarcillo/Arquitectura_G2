@@ -1,0 +1,13 @@
+var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.UseUrls(Environment.GetEnvironmentVariable("URLS") ?? "http://0.0.0.0:5410");
+builder.Services.AddControllersWithViews(o => o.Filters.Add<Errores>()).AddSessionStateTempDataProvider();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(o => o.IdleTimeout = TimeSpan.FromHours(4));
+builder.Services.AddHttpContextAccessor();
+builder.Logging.SetMinimumLevel(LogLevel.Warning);
+var app = builder.Build();
+app.UseStaticFiles();
+app.UseSession();
+app.MapDefaultControllerRoute();
+Console.WriteLine("Web TicketPremium en http://localhost:5410");
+app.Run();

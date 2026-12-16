@@ -1,0 +1,17 @@
+<svg viewBox="0 0 360 300" style="width:100%;max-width:400px;border-radius:14px;border:2px solid var(--oro);background:linear-gradient(#1c3b73,#0e1b36)" role="img" aria-label="Mascotas del Mundial">
+ <g fill="#d4af55"><circle cx="30" cy="30" r="4"/><circle cx="90" cy="55" r="3"/><circle cx="180" cy="28" r="5"/><circle cx="262" cy="52" r="3"/><circle cx="330" cy="24" r="4"/></g>
+ <rect y="245" width="360" height="55" fill="#2e7d32"/>
+ @foreach (var (x, piel, camiseta, numero) in new[] { (75, "#f2a33c", "#0b7a3b", "26"), (180, "#8e6bd6", "#f4f4f4", "10"), (285, "#35b6c4", "#c62828", "7") })
+ {
+   <g transform="translate(@x,0)">
+    <path d="M-28 92 L-40 58 L-8 80 Z M28 92 L40 58 L8 80 Z" fill="#f5e6b3"/>
+    <ellipse cx="0" cy="130" rx="42" ry="50" fill="@piel"/>
+    <circle cx="-15" cy="115" r="11" fill="#fff"/><circle cx="15" cy="115" r="11" fill="#fff"/><circle cx="-13" cy="117" r="5"/><circle cx="13" cy="117" r="5"/>
+    <path d="M-18 142 Q0 164 18 142 Z" fill="#3a1020"/>
+    <path d="M-40 165 L40 165 L48 225 L-48 225 Z" fill="@camiseta"/>
+    <text y="205" text-anchor="middle" font-size="24" font-weight="bold" fill="@(camiseta == "#f4f4f4" ? "#14305f" : "#fff")">@numero</text>
+    <path d="M-20 225 L-24 252 M20 225 L24 252" stroke="@piel" stroke-width="14" stroke-linecap="round"/>
+   </g>
+ }
+ <circle cx="180" cy="268" r="19" fill="#fff"/><path d="M180 258 l9 7 -4 11 h-10 l-4 -11 Z" fill="#111"/>
+</svg>

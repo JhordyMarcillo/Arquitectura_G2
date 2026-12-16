@@ -1,0 +1,55 @@
+@{
+  var rol = Context.Session.GetString("rol");
+  var carrito = System.Text.Json.JsonSerializer.Deserialize<List<ItemCompra>>(Context.Session.GetString("carrito") ?? "[]").Count;
+  var ruta = Context.Request.Path.Value;
+}
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ticket Premium Monster</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+ :root{--fondo:#0a1326;--caja:#132546;--borde:#27406f;--oro:#d4af55;--texto:#e8edf7;--suave:#8fa0c2}
+ *{box-sizing:border-box} body{font-family:system-ui,sans-serif;margin:0;background:var(--fondo);color:var(--texto);min-height:100vh}
+ h1,h2,h3,.titulo,.marca,button,.boton{font-family:Oswald,'Arial Narrow',sans-serif;letter-spacing:.4px;text-transform:uppercase}
+ h2{font-size:30px;margin:8px 0 2px} a{color:var(--oro);text-decoration:none}
+ nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 24px;background:#0e1b36;border-bottom:1px solid var(--borde);align-items:center}
+ .marca{color:var(--oro);font-size:20px;margin-right:18px}
+ nav a:not(.boton){color:var(--texto);padding:6px 10px;border-radius:6px} nav a.activo{background:var(--caja);outline:1px solid var(--borde)}
+ .insignia{background:#c62828;border-radius:9px;padding:0 6px;font-size:12px;margin-left:4px}
+ main{max-width:1150px;margin:auto;padding:20px}
+ .tarjeta{background:var(--caja);border:1px solid var(--borde);border-radius:12px;padding:16px;margin:10px 0}
+ .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px} .rejilla>*{margin:0}
+ .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start} .dos>*{margin:0}
+ .lado{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start} @@media(max-width:800px){.lado{grid-template-columns:1fr}}
+ input,select,button,.boton{font-size:15px;padding:9px 12px;border-radius:7px;border:1px solid var(--borde)}
+ input,select{font-family:inherit;background:#0e1b36;color:var(--texto)} input[readonly]{opacity:.6}
+ button,.boton{background:var(--oro);border-color:var(--oro);color:#10192f;cursor:pointer;display:inline-block;text-align:center} button:disabled{opacity:.5}
+ .borde{background:transparent;color:var(--oro)} .rojo{background:#c62828;border-color:#c62828;color:#fff} .ancho{width:100%}
+ table{width:100%;border-collapse:collapse;background:var(--caja);border-radius:12px;overflow:hidden} th{color:var(--oro);text-align:left} td,th{border-bottom:1px solid var(--borde);padding:10px;font-size:14px}
+ .suave{color:var(--suave);font-size:13px} .msg{background:#1f3c6d;border-left:4px solid var(--oro);padding:12px;border-radius:8px}
+ .versus{display:flex;align-items:center;justify-content:space-around;text-align:center;gap:8px} .versus img{width:56px;height:38px;object-fit:cover;border-radius:4px;display:block;margin:0 auto 6px}
+ .versus b{font-family:Oswald,sans-serif;font-size:17px} .vs{color:var(--oro);font:700 22px Oswald,sans-serif}
+ .mini{width:26px;height:18px;object-fit:cover;border-radius:3px;vertical-align:middle;margin:0 4px}
+ .fila{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0}
+ .pasos{display:flex;justify-content:center;gap:28px;margin:14px;color:#66bb6a;font:500 14px Oswald,sans-serif;text-transform:uppercase} .pasos .actual{color:var(--oro)}
+ .mapa{background:var(--caja);color:#111;border-radius:12px;padding:8px;border:1px solid var(--borde)} .mapa>div{background:#fff;border-radius:6px}
+ .mapa>div#info{background:#10203f}
+ .pestanas{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--borde);margin:12px 0} .pestanas a{padding:9px 16px;border-radius:8px 8px 0 0;color:var(--texto)} .pestanas a.activo{background:var(--oro);color:#10192f;font-weight:700}
+</style></head><body>
+<nav>
+ <span class="marca">🎟 Ticket Premium Monster</span>
+ @if (rol != null)
+ {
+   <a href="/" class="@(ruta == "/" ? "activo" : "")">Inicio</a>
+   <a href="/Home/Partidos" class="@(ruta.StartsWith("/Home/Partido") ? "activo" : "")">Partidos</a>
+   <a href="/Home/Rutas" class="@(ruta.StartsWith("/Home/Rutas") ? "activo" : "")">Rutas</a>
+   <a href="/Home/Compras" class="@(ruta.StartsWith("/Home/Compra") ? "activo" : "")">Mis compras</a>
+   <a href="/Home/Carrito" class="@(ruta == "/Home/Carrito" ? "activo" : "")">Carrito @if (carrito > 0) { <span class="insignia">@carrito</span> }</a>
+   if (rol == "ADMIN") { <a href="/Admin" class="boton borde">Administración</a> }
+   <span style="margin-left:auto" class="suave">@Context.Session.GetString("nombre") (@rol)</span>
+   <a href="/Home/Salir" class="boton borde">Cerrar sesión</a>
+ }
+</nav>
+<main>
+ @if (TempData["mensaje"] is string m) { <p class="msg">@m</p> }
+ @RenderBody()
+</main></body></html>

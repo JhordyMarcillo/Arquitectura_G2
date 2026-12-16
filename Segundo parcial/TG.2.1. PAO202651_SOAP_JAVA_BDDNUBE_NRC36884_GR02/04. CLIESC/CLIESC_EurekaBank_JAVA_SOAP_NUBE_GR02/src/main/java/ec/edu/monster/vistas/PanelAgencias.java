@@ -49,6 +49,11 @@ public class PanelAgencias extends JPanel {
     private final JLabel estado = new JLabel("Haga clic en el mapa para cambiar el punto de partida.");
     private final Mapa mapa = new Mapa();
     private List<DatosRuta> rutas = new ArrayList<>();
+    private static final String LIBRE = "Otro destino (clic en el mapa)";
+    private final JButton recorrido = new JButton("Iniciar recorrido");
+    private final JLabel avance = new JLabel(" ");
+    private double[] destino;
+    private double[] posicion;
 
     public PanelAgencias(VentanaPrincipal ventana) {
         super(new BorderLayout(16, 12));
@@ -64,6 +69,9 @@ public class PanelAgencias extends JPanel {
         controles.add(criterio);
         controles.add(calcular);
         controles.add(estado);
+        controles.add(recorrido);
+        controles.add(avance);
+        recorrido.addActionListener(e -> alternarRecorrido());
 
         JPanel izquierda = new JPanel(new BorderLayout(0, 8));
         izquierda.setOpaque(false);
@@ -79,10 +87,16 @@ public class PanelAgencias extends JPanel {
         calcular.addActionListener(e -> calcular());
         lista.addListSelectionListener(e -> seleccionar(lista.getSelectedIndex()));
         criterio.addActionListener(e -> mejor());
-        combo.addActionListener(e -> mapa.repaint());
+        combo.addActionListener(e -> {
+            limpiarRutas();
+            if (destinoLibre()) {
+                estado.setText("Haga clic en el mapa para marcar la llegada.");
+            }
+        });
         TareaServicio.ejecutar(() -> Principal.SERVICIO.listarAgencias(), r -> {
             agencias.addAll(r.agencias);
             r.agencias.forEach(a -> combo.addItem(a.nombre));
+            combo.addItem(LIBRE);
             mapa.repaint();
         }, ventana::manejarError);
     }
@@ -92,8 +106,16 @@ public class PanelAgencias extends JPanel {
         if (i < 0) {
             return;
         }
+        if (destinoLibre() && destino == null) {
+            estado.setText("Haga clic en el mapa para marcar la llegada.");
+            return;
+        }
+        String codigo = destinoLibre()
+                ? String.format(java.util.Locale.ROOT, "PUNTO:%.6f,%.6f", destino[0], destino[1])
+                : agencias.get(i).codigo;
+        terminarRecorrido();
         estado.setText("Calculando rutas con OSRM...");
-        TareaServicio.ejecutar(() -> Principal.SERVICIO.calcularRutas(agencias.get(i).codigo, mapa.latitud, mapa.longitud), r -> {
+        TareaServicio.ejecutar(() -> Principal.SERVICIO.calcularRutas(codigo, mapa.latitud, mapa.longitud), r -> {
             rutas = r.rutas;
             lista.setListData(rutas.stream().map(x -> "Ruta " + x.numero + " · " + x.distanciaTexto() + " · " + x.duracionTexto()
                     + (x.masRapida ? " [RAPIDA]" : "") + (x.masCorta ? " [CORTA]" : "")).toArray(String[]::new));
@@ -103,6 +125,90 @@ public class PanelAgencias extends JPanel {
             estado.setText(error.getMessage());
             ventana.manejarError(error);
         });
+    }
+
+    private boolean destinoLibre() {
+        return LIBRE.equals(combo.getSelectedItem());
+    }
+
+    private void limpiarRutas() {
+        terminarRecorrido();
+        rutas = new ArrayList<>();
+        lista.setListData(new String[0]);
+        indicaciones.setText("");
+        mapa.repaint();
+    }
+
+    private void alternarRecorrido() {
+        if (posicion != null) {
+            terminarRecorrido();
+            return;
+        }
+        if (lista.getSelectedIndex() < 0) {
+            estado.setText("Primero calcule las rutas.");
+            return;
+        }
+        recorrido.setText("Detener recorrido");
+        avanzar(mapa.latitud, mapa.longitud);
+    }
+
+    private void terminarRecorrido() {
+        posicion = null;
+        recorrido.setText("Iniciar recorrido");
+        avance.setText(" ");
+        mapa.repaint();
+    }
+
+    /** Cuanto falta por la ruta elegida desde la posicion (clic en el mapa durante el recorrido). */
+    private void avanzar(double lat, double lon) {
+        int e = lista.getSelectedIndex();
+        if (e < 0 || e >= rutas.size() || rutas.get(e).trazado.size() < 2) {
+            return;
+        }
+        posicion = new double[]{lat, lon};
+        DatosRuta ruta = rutas.get(e);
+        List<Punto> t = ruta.trazado;
+        double k = Math.cos(Math.toRadians(lat));
+        double mejor = Double.MAX_VALUE;
+        double pLat = 0;
+        double pLon = 0;
+        int tramo = 0;
+        for (int i = 0; i + 1 < t.size(); i++) {
+            Punto a = t.get(i);
+            Punto b = t.get(i + 1);
+            double dx = (b.longitud - a.longitud) * k;
+            double dy = b.latitud - a.latitud;
+            double largo = dx * dx + dy * dy;
+            double u = largo == 0 ? 0 : Math.max(0, Math.min(1, ((lon - a.longitud) * k * dx + (lat - a.latitud) * dy) / largo));
+            double la = a.latitud + u * (b.latitud - a.latitud);
+            double lo = a.longitud + u * (b.longitud - a.longitud);
+            double d = metros(lat, lon, la, lo);
+            if (d < mejor) {
+                mejor = d;
+                tramo = i;
+                pLat = la;
+                pLon = lo;
+            }
+        }
+        Punto fin = t.get(t.size() - 1);
+        if (metros(lat, lon, fin.latitud, fin.longitud) < 40) {
+            avance.setText("Ha llegado a su destino.");
+        } else {
+            double resto = mejor + metros(pLat, pLon, t.get(tramo + 1).latitud, t.get(tramo + 1).longitud);
+            for (int j = tramo + 1; j + 1 < t.size(); j++) {
+                resto += metros(t.get(j).latitud, t.get(j).longitud, t.get(j + 1).latitud, t.get(j + 1).longitud);
+            }
+            double min = ruta.distanciaMetros > 0 ? ruta.duracionSegundos * resto / ruta.distanciaMetros / 60 : 0;
+            avance.setText("Faltan " + (resto >= 1000 ? String.format("%.1f km", resto / 1000) : Math.round(resto) + " m")
+                    + " (aprox. " + Math.round(min) + " min)");
+        }
+        mapa.repaint();
+    }
+
+    private static double metros(double la1, double lo1, double la2, double lo2) {
+        double x = Math.toRadians(lo2 - lo1) * Math.cos(Math.toRadians((la1 + la2) / 2));
+        double y = Math.toRadians(la2 - la1);
+        return Math.sqrt(x * x + y * y) * 6371000;
     }
 
     private void mejor() {
@@ -148,9 +254,20 @@ public class PanelAgencias extends JPanel {
             addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseClicked(MouseEvent e) {
-                    longitud = lonDe(x(centroLon) - getWidth() / 2.0 + e.getX());
-                    latitud = latDe(y(centroLat) - getHeight() / 2.0 + e.getY());
-                    estado.setText(String.format("Partida: %.4f, %.4f", latitud, longitud));
+                    double lon = lonDe(x(centroLon) - getWidth() / 2.0 + e.getX());
+                    double lat = latDe(y(centroLat) - getHeight() / 2.0 + e.getY());
+                    if (posicion != null) {
+                        avanzar(lat, lon);
+                    } else if (destinoLibre()) {
+                        limpiarRutas();
+                        destino = new double[]{lat, lon};
+                        estado.setText(String.format("Llegada: %.4f, %.4f", lat, lon));
+                    } else {
+                        limpiarRutas();
+                        longitud = lon;
+                        latitud = lat;
+                        estado.setText(String.format("Partida: %.4f, %.4f", latitud, longitud));
+                    }
                     repaint();
                 }
             });
@@ -223,10 +340,17 @@ public class PanelAgencias extends JPanel {
                 trazar(g2, rutas.get(elegida), COLORES[elegida % 4], 7, izquierda, arriba);
             }
             for (DatosAgencia a : agencias) {
-                boolean activa = combo.getSelectedIndex() >= 0 && agencias.get(combo.getSelectedIndex()) == a;
+                int s = combo.getSelectedIndex();
+                boolean activa = s >= 0 && s < agencias.size() && agencias.get(s) == a;
                 marca(g2, x(a.longitud) - izquierda, y(a.latitud) - arriba, activa ? new Color(0xD97706) : new Color(0x1D4ED8));
             }
             marca(g2, x(longitud) - izquierda, y(latitud) - arriba, new Color(0xDC2626));
+            if (destino != null && destinoLibre()) {
+                marca(g2, x(destino[1]) - izquierda, y(destino[0]) - arriba, new Color(0x7C3AED));
+            }
+            if (posicion != null) {
+                marca(g2, x(posicion[1]) - izquierda, y(posicion[0]) - arriba, new Color(0x16A34A));
+            }
             g2.setColor(Color.DARK_GRAY);
             g2.drawString("(c) colaboradores de OpenStreetMap", 8, getHeight() - 8);
             g2.dispose();

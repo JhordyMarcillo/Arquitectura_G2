@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <ProjectReference Include="..\..\04. SERVIDOR\Comun\Comun.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\04. CLIWEB\Web\wwwroot\img\portada.png" Link="portada.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -85,3 +85,16 @@ CREATE TABLE Agencia (
     CONSTRAINT CK_Agencia_Longitud CHECK (dec_agenlongitud BETWEEN -180 AND 180)
 );
 GO
+
+-- Detalle de movimientos: resultado de los cambios de divisas (el saldo no cambia)
+IF OBJECT_ID('MovimientoDetalle') IS NULL
+CREATE TABLE MovimientoDetalle (
+    chr_cuencodigo  CHAR(8)      NOT NULL,
+    int_movinumero  INTEGER      NOT NULL,
+    vch_detalle     VARCHAR(100) NOT NULL,
+    CONSTRAINT PK_MovimientoDetalle PRIMARY KEY (chr_cuencodigo, int_movinumero)
+);
+GO
+IF NOT EXISTS (SELECT 1 FROM TipoMovimiento WHERE chr_tipocodigo = '013')
+    INSERT INTO TipoMovimiento VALUES ('013', 'Cambio de divisas', 'INGRESO', 'ACTIVO');
+GO

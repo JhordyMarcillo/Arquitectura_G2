@@ -288,7 +288,19 @@ namespace ec.edu.monster.controladores
         {
             List<DatosAgencia> agencias = (await ConEsperaAsync("Consultando agencias...", servicio.ListarAgenciasAsync)).Agencias;
             Dictionary<string, DatosAgencia> opciones = agencias.ToDictionary(a => $"{a.Nombre} · {a.Direccion}");
-            DatosAgencia agencia = opciones[AnsiConsole.Prompt(new SelectionPrompt<string>().Title("[bold]Agencia[/] de destino").AddChoices(opciones.Keys))];
+            const string libre = "Otro destino (escribir coordenadas)";
+            string eleccion = AnsiConsole.Prompt(new SelectionPrompt<string>().Title("[bold]Destino[/]: agencia u otro punto").AddChoices(opciones.Keys.Append(libre)));
+            string codigoDestino;
+            if (eleccion == libre)
+            {
+                double latFin = AnsiConsole.Prompt(new TextPrompt<double>("Latitud de llegada (ej. -0.1807)"));
+                double lonFin = AnsiConsole.Prompt(new TextPrompt<double>("Longitud de llegada (ej. -78.4678)"));
+                codigoDestino = FormattableString.Invariant($"PUNTO:{latFin:0.000000},{lonFin:0.000000}");
+            }
+            else
+            {
+                codigoDestino = opciones[eleccion].Codigo;
+            }
 
             // La consola no tiene GPS: se elige un punto de partida conocido o se escriben las coordenadas
             (string Nombre, double Lat, double Lon)[] puntos =
@@ -310,13 +322,47 @@ namespace ec.edu.monster.controladores
                 (_, lat, lon) = puntos.First(p => p.Nombre == punto);
             }
 
-            RespuestaRutas r = await ConEsperaAsync("Calculando rutas con OSRM...", () => servicio.ObtenerRutasAsync(agencia.Codigo, lat, lon));
+            RespuestaRutas r = await ConEsperaAsync("Calculando rutas con OSRM...", () => servicio.ObtenerRutasAsync(codigoDestino, lat, lon));
             VistaConsola.Rutas(r);
 
             string[] criterios = { "La mas rapida", "La mas corta" };
             string criterio = AnsiConsole.Prompt(new SelectionPrompt<string>().Title("\n¿Que ruta desea ver en el mapa?").AddChoices(criterios));
             DatosRuta elegida = criterio == criterios[0] ? r.Rutas.First(x => x.MasRapida) : r.Rutas.First(x => x.MasCorta);
             VistaConsola.MapaRuta(r, elegida);
+            SeguirRecorrido(elegida);
+        }
+
+        /// <summary>La consola no tiene GPS: se escribe la posicion actual y se informa cuanto falta por la ruta.</summary>
+        private static void SeguirRecorrido(DatosRuta ruta)
+        {
+            System.Globalization.CultureInfo c = System.Globalization.CultureInfo.InvariantCulture;
+            while (ruta.Trazado.Count > 1)
+            {
+                string texto = AnsiConsole.Prompt(new TextPrompt<string>("Posicion actual latitud,longitud (Enter para salir)").AllowEmpty()).Trim();
+                if (texto.Length == 0) return;
+                string[] p = texto.Split(',');
+                if (p.Length != 2 || !double.TryParse(p[0], System.Globalization.NumberStyles.Float, c, out double lat)
+                        || !double.TryParse(p[1], System.Globalization.NumberStyles.Float, c, out double lon))
+                {
+                    AnsiConsole.MarkupLine("[red]Escriba dos numeros separados por coma, por ejemplo -0.2000,-78.4900[/]");
+                    continue;
+                }
+                List<double[]> t = ruta.Trazado;
+                int cerca = Enumerable.Range(0, t.Count).MinBy(i => Metros(lat, lon, t[i][0], t[i][1]));
+                if (Metros(lat, lon, t[^1][0], t[^1][1]) < 40) { AnsiConsole.MarkupLine("[green]Ha llegado a su destino.[/]"); continue; }
+                double resto = Metros(lat, lon, t[cerca][0], t[cerca][1]);
+                for (int i = cerca; i + 1 < t.Count; i++) resto += Metros(t[i][0], t[i][1], t[i + 1][0], t[i + 1][1]);
+                double min = ruta.DistanciaMetros > 0 ? ruta.DuracionSegundos * resto / ruta.DistanciaMetros / 60 : 0;
+                string distancia = resto >= 1000 ? $"{resto / 1000:0.0} km" : $"{resto:0} m";
+                AnsiConsole.MarkupLine($"[bold]Faltan {distancia}[/] (aprox. {min:0} min)");
+            }
+        }
+
+        private static double Metros(double lat1, double lon1, double lat2, double lon2)
+        {
+            double x = (lon2 - lon1) * Math.PI / 180 * Math.Cos((lat1 + lat2) * Math.PI / 360);
+            double y = (lat2 - lat1) * Math.PI / 180;
+            return Math.Sqrt(x * x + y * y) * 6371000;
         }
 
         // ------------------------------------------------------------------ utilidades

@@ -1,0 +1,18 @@
+@model List<Partido>
+<h2>Catálogo de partidos</h2>
+<div class="suave">MUNDIAL FIFA 2030 · USA · MÉXICO · CANADÁ</div>
+<p><input placeholder="Buscar selección, grupo, estadio o ciudad" style="width:340px;max-width:100%" oninput="document.querySelectorAll('[data-t]').forEach(c => c.hidden = !c.dataset.t.includes(this.value.toLowerCase()))"></p>
+<div class="rejilla">
+@foreach (var p in Model)
+{
+  <div class="tarjeta" data-t="@($"{p.Local} {p.Visitante} {p.Estadio} {p.Ciudad} {p.Grupo}".ToLowerInvariant())">
+   <div style="text-align:center;margin-bottom:8px"><span style="background:#26324a;color:var(--oro);border-radius:12px;padding:3px 12px;font:700 13px Oswald,sans-serif;text-transform:uppercase">@p.Grupo</span></div>
+   <div class="versus"><div><img src="@Banderas.Url(p.Local)" alt=""><b>@p.Local</b></div><span class="vs">VS</span><div><img src="@Banderas.Url(p.Visitante)" alt=""><b>@p.Visitante</b></div></div>
+   <hr style="border-color:var(--borde)">
+   <div class="fila"><div><span style="color:var(--oro)">@p.Estadio</span><div class="suave">@p.Ciudad</div></div>
+    <div style="text-align:right">@p.FechaHora.ToString("dd MMM", new CultureInfo("es-EC"))<div class="suave">@p.FechaHora.ToString("HH:mm") hrs</div></div></div>
+   <a class="boton ancho" href="/Home/Partido/@p.Codigo">Ver asientos</a>
+   <div style="text-align:center;margin-top:8px"><a href="/Home/Rutas/@p.Codigo">Cómo llegar</a></div>
+  </div>
+}
+</div>

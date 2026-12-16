@@ -62,7 +62,7 @@ namespace ec.edu.monster.controladores.ws
                 ManejadorSoap.Ejecutar<RespuestaConversion>(token, sesion => conversion.Convertir(new SolicitudConversion { De = de, A = a, Monto = monto }));
 
         public RespuestaConversion ConvertirSaldo(string token, string cuenta, string a) =>
-                ManejadorSoap.Ejecutar<RespuestaConversion>(token, sesion => conversion.ConvertirSaldo(cuenta ?? string.Empty, a));
+                ManejadorSoap.Ejecutar<RespuestaConversion>(token, sesion => conversion.ConvertirSaldo(cuenta ?? string.Empty, a, sesion!.CodigoEmpleado));
 
         public RespuestaComercios ListarComercios(string token) =>
                 ManejadorSoap.Ejecutar<RespuestaComercios>(token, sesion => pagos.ListarComercios());

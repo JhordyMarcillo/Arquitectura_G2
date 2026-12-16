@@ -1,0 +1,36 @@
+@model List<Asiento>
+@{ var p = (Partido)ViewBag.Partido; }
+<div class="tarjeta fila">
+ <h2><img class="mini" src="@Banderas.Url(p.Local)" alt=""> @p.Local <span class="vs">vs</span> @p.Visitante <img class="mini" src="@Banderas.Url(p.Visitante)" alt=""></h2>
+ <div style="text-align:right"><b>@p.Grupo</b> · <span style="color:var(--oro)">@p.Estadio</span><div class="suave">@p.FechaHora.ToString("dd 'de' MMMM, yyyy - HH:mm", new CultureInfo("es-EC"))</div></div>
+</div>
+<div class="lado">
+ <div>
+  <div class="tarjeta">@Html.Raw(Mapas.Estadio(Model, (List<string>)ViewBag.Seleccion))</div>
+  <table><tr><th>Localidad</th><th style="text-align:center">Asientos libres</th><th style="text-align:right">Precio</th></tr>
+   @foreach (var l in (List<Localidad>)ViewBag.Localidades) { <tr><td>@l.Descripcion</td><td style="text-align:center">@l.Disponibles</td><td style="text-align:right"><b>$@l.Precio.ToString("0.00")</b></td></tr> }
+  </table>
+ </div>
+ <form method="post" asp-action="Agregar" class="tarjeta" onsubmit="this.asientos.value=[...elegidos].join(',')">
+  <h3>🛒 Tus entradas</h3><div id="lista"></div>
+  <div class="fila"><b>Total (sin IVA)</b><b id="total" style="color:var(--oro)">$0.00</b></div>
+  <input type="hidden" name="partido" value="@p.Codigo"><input type="hidden" name="asientos">
+  <button class="ancho">Continuar al carrito</button>
+ </form>
+</div>
+<script>
+var elegidos = new Set(@Html.Raw(System.Text.Json.JsonSerializer.Serialize((List<string>)ViewBag.Seleccion)));
+function pintar() {
+  let total = 0; const filas = [];
+  elegidos.forEach(c => {
+    const r = document.querySelector(`rect[data-c="${c}"]`); if (!r) return;
+    const m = r.dataset.i.match(/^(.*) (\S+) \$([\d.,]+) -/); if (!m) return;
+    total += parseFloat(m[3].replace(',', '.'));
+    filas.push(`<div class="fila"><span>${m[1]}<div class="suave">Asiento ${m[2]}</div></span><b>$${m[3]}</b></div>`);
+  });
+  document.getElementById('lista').innerHTML = filas.join('') || '<p class="suave">Haz clic en un asiento verde del estadio.</p>';
+  document.getElementById('total').textContent = '$' + total.toFixed(2);
+}
+window.alSeleccionar = c => { elegidos.has(c) ? elegidos.delete(c) : elegidos.add(c); pintar(); };
+pintar();
+</script>

@@ -1,0 +1,49 @@
+@model List<ItemCompra>
+<h2>Facturación</h2><div class="suave">COMPLETA TU COMPRA</div>
+<div class="pasos"><span>✓ Partidos</span><span>✓ Asientos</span><span class="actual">③ Pago</span></div>
+@if (ViewBag.Aviso != null) { <p class="msg">@ViewBag.Aviso</p> }
+@if (Model.Count == 0)
+{
+  <div style="text-align:center;padding:50px"><h2 class="suave">Tu carrito está vacío</h2><p class="suave">Selecciona asientos antes de continuar.</p><a class="boton borde" href="/Home/Partidos">Buscar partidos</a></div>
+}
+else
+{
+  var partidos = (Dictionary<string, Partido>)ViewBag.Partidos;
+  if (ViewBag.Error != null) { <p class="msg">@ViewBag.Error <a href="/Home/Vaciar">Vaciar carrito</a></p> }
+  <form id="quitar" method="post" asp-action="Quitar"></form>
+  <form method="post" asp-action="Comprar" class="lado" onsubmit="setTimeout(() => this.querySelector('.pagar').disabled = true)">
+   <div class="tarjeta"><div class="fila"><h3>Resumen de entradas</h3><a class="boton rojo" href="/Home/Vaciar">Vaciar carrito</a></div>
+   @for (int i = 0; i < Model.Count; i++)
+   {
+     var x = Model[i]; partidos.TryGetValue(x.PartidoCodigo, out var p);
+     <div style="border-top:1px solid var(--borde);padding:10px 0">
+      <div class="fila">
+       <div>@if (p != null) { <img class="mini" src="@Banderas.Url(p.Local)" alt=""><b>@p.Local vs @p.Visitante</b><img class="mini" src="@Banderas.Url(p.Visitante)" alt=""> <div class="suave">@p.Grupo · @p.Estadio · @p.FechaHora.ToString("dd/MM/yyyy HH:mm")</div> }
+        <div>Asiento @x.AsientoCodigo</div></div>
+       <button class="rojo" form="quitar" name="asiento" value="@x.AsientoCodigo" title="Quitar">🗑</button>
+      </div>
+      <input type="hidden" name="items[@i].PartidoCodigo" value="@x.PartidoCodigo"><input type="hidden" name="items[@i].AsientoCodigo" value="@x.AsientoCodigo">
+      <input name="items[@i].Nombre" value="@x.Nombre" placeholder="Nombre de quien ocupa" required>
+      <input name="items[@i].Apellido" value="@x.Apellido" placeholder="Apellido" required>
+     </div>
+   }
+   </div>
+   @if (ViewBag.Efectivo is Totales e && ViewBag.Credito is Totales c)
+   {
+     <div class="tarjeta"><h3>Total a pagar</h3>
+      <select name="forma" class="ancho" onchange="forma_(this.value)"><option value="EFECTIVO">Efectivo (12% de descuento)</option><option value="CREDITO">Crédito directo</option></select>
+      <p id="plazo" hidden>Plazo <input name="plazo" type="number" min="3" max="18" value="12" style="width:80px"> meses</p>
+      @foreach (var (codigo, t) in new[] { ("EFECTIVO", e), ("CREDITO", c) })
+      {
+        <div data-f="@codigo" hidden="@(codigo == "CREDITO")">
+         <div class="fila"><span class="suave">Subtotal</span><b>$@t.Subtotal.ToString("0.00")</b></div>
+         @if (t.Descuento > 0) { <div class="fila"><span class="suave">Descuento (12%)</span><b style="color:#66bb6a">-$@t.Descuento.ToString("0.00")</b></div> }
+         <div class="fila"><span class="suave">IVA (15%)</span><b>$@t.Iva.ToString("0.00")</b></div>
+         <div class="fila" style="border-top:1px solid var(--borde)"><b>Total</b><b style="color:var(--oro);font-size:24px">$@t.Total.ToString("0.00")</b></div>
+        </div>
+      }
+      <button class="ancho pagar">Pagar ahora</button></div>
+     <script>function forma_(f) { document.getElementById('plazo').hidden = f !== 'CREDITO'; document.querySelectorAll('[data-f]').forEach(p => p.hidden = p.dataset.f !== f); }</script>
+   }
+  </form>
+}

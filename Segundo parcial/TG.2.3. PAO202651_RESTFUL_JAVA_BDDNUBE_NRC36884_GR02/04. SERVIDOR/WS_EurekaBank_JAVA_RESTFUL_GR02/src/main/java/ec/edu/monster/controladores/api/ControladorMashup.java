@@ -63,8 +63,10 @@ public class ControladorMashup {
 
     @GET
     @Path("cuentas/{cuenta}/conversion")
-    public RespuestaConversion convertirSaldo(@PathParam("cuenta") String cuenta, @QueryParam("a") String a) throws SQLException {
-        return conversion.convertirSaldo(cuenta, a);
+    public RespuestaConversion convertirSaldo(@PathParam("cuenta") String cuenta, @QueryParam("a") String a,
+            @jakarta.ws.rs.core.Context jakarta.ws.rs.container.ContainerRequestContext peticion) throws SQLException {
+        SesionEmpleado sesion = (SesionEmpleado) peticion.getProperty(ManejadorAutenticacion.CLAVE_SESION);
+        return conversion.convertirSaldo(cuenta, a, sesion.codigoEmpleado());
     }
 
     @GET

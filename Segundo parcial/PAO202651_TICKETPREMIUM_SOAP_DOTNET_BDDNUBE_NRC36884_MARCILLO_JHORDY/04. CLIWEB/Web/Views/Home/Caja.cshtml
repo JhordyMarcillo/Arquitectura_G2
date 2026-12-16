@@ -1,0 +1,15 @@
+@model Factura
+<h2>Caja TicketPremium</h2>
+@if (Model == null) { <p class="msg">El enlace no corresponde a ninguna compra.</p> }
+else
+{
+  <div class="tarjeta" style="max-width:420px">Factura @Model.Numero<br>Cliente: @Model.Cliente<br>Entradas: @Model.Lineas.Count<br>
+   <h2>$@Model.Totales.Total.ToString("0.00")</h2>
+   @if (Model.Estado == "PENDIENTE")
+   {
+     <form method="post" asp-action="Pagar"><input type="hidden" name="factura" value="@Model.Numero"><input type="hidden" name="codigo" value="@ViewBag.Codigo">
+      <button style="width:100%">Confirmar pago en efectivo</button></form>
+   }
+   else { <b>PAGADA ✔</b> }
+  </div>
+}

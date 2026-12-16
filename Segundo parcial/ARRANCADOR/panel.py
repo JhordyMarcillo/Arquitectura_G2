@@ -38,6 +38,12 @@ def proyecto(tg, parte):
     return next(p for p in d.iterdir() if p.is_dir() and (parte == "SERVIDOR" or p.name.startswith(parte)))
 
 
+def carpeta_servidor(tg):
+    """Carpeta del servidor .NET: la que tiene el .csproj (no .github ni las pruebas)."""
+    base = proyecto(f"TG.{tg}.", "SERVIDOR")
+    return next(p.parent for p in sorted(base.rglob("*.csproj")) if not p.parent.name.endswith(".Tests"))
+
+
 JAVA_SOAP = f"http://localhost:{HTTP_JAVA}/WS_EurekaBank_JAVA_SOAP_NUBE_GR02/WSEurekaBank"
 JAVA_REST = f"http://localhost:{HTTP_JAVA}/WS_EurekaBank_JAVA_RESTFUL_GR02/api/eurekabank"
 TRABAJOS = {
@@ -150,7 +156,7 @@ def servidor(tg, _):
         return f"TG.{tg}: servidor y web desplegados en Payara."
     if not abierto(t["puerto"]):
         oculto(["dotnet", "run", "--no-launch-profile", "--urls", f"http://0.0.0.0:{t['puerto']}"],
-               proyecto(f"TG.{tg}.", "SERVIDOR") / next(p.name for p in proyecto(f"TG.{tg}.", "SERVIDOR").iterdir() if p.is_dir() and not p.name.endswith(".Tests")),
+               carpeta_servidor(tg),
                os.environ.copy(), f"servidor_{tg}")
     return f"TG.{tg}: servidor arrancando en el puerto {t['puerto']} (tarda unos segundos)."
 

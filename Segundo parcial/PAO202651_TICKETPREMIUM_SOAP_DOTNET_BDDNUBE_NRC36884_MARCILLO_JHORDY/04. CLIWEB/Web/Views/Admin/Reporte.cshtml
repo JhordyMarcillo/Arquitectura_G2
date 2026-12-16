@@ -1,0 +1,11 @@
+@model List<ResumenVenta>
+<partial name="_Pestanas" model='"Reporte"' />
+<h3>Resumen de ventas de un partido</h3>
+<form method="get"><select name="id">@foreach (Partido p in ViewBag.Partidos) { <option value="@p.Codigo" selected="@(p.Codigo == ((Partido)ViewBag.Partido)?.Codigo)">@p.ToString()</option> }</select> <button>Ver</button></form>
+@if (ViewBag.Partido is Partido x)
+{
+  <p><b>Partido:</b> @x.Local vs @x.Visitante<br><b>Fecha:</b> @x.FechaHora.ToString("dd-MMMM-yyyy", new System.Globalization.CultureInfo("es-EC"))</p>
+  <table><tr><th>Localidad</th><th>Vendidos</th><th>Total recaudado</th></tr>
+  @foreach (var r in Model) { <tr><td>@r.Localidad</td><td>@r.Vendidos</td><td>$@r.Total.ToString("0.00")</td></tr> }
+  </table>
+}

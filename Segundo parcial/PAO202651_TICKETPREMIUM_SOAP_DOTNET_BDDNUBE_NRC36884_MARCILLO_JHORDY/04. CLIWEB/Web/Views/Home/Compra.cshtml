@@ -1,0 +1,36 @@
+@model Factura
+<h2>@Model.Cliente compró · Factura @Model.Numero</h2>
+<p>@Model.FormaPago · @Model.Estado · @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+@foreach (var par in Model.Lineas.GroupBy(l => l.Partido))
+{
+  <div class="tarjeta"><h3 style="margin:0 0 4px">@par.Key</h3>
+   <p class="suave">@string.Join(" · ", par.GroupBy(l => l.Localidad).Select(g => $"{g.Count()} en {g.Key}"))</p>
+   <table><tr><th>Localidad</th><th>Asiento</th><th>Nombre de quien ocupa</th><th style="text-align:right">Precio</th></tr>
+    @foreach (var l in par) { <tr><td>@l.Localidad</td><td>@l.Asiento</td><td>@l.Ocupante</td><td style="text-align:right">$@l.Precio.ToString("0.00")</td></tr> }
+   </table>
+  </div>
+}
+<div class="dos">
+<div class="tarjeta">Subtotal $@Model.Totales.Subtotal.ToString("0.00") · Descuento $@Model.Totales.Descuento.ToString("0.00") · IVA $@Model.Totales.Iva.ToString("0.00") · <b>Total $@Model.Totales.Total.ToString("0.00")</b>
+ <form method="get">Ver en <select name="moneda"><option>USD</option><option>EUR</option><option>GBP</option><option>MXN</option><option>CAD</option></select> <button>Convertir</button> <b>@ViewBag.Conversion</b></form></div>
+@if (ViewBag.Qr != null)
+{
+  <div class="tarjeta"><b>Falta pagar $@Model.Totales.Total.ToString("0.00") en efectivo</b>
+   <p>1. Escanee el QR con la cámara del celular (misma red).<br>2. Se abre la caja: toque "Confirmar pago".<br>3. Esta pantalla cambia sola a PAGADA.</p>
+   <img src="data:image/png;base64,@ViewBag.Qr" alt="QR de pago" width="200"><br>
+   <a href="@ViewBag.Enlace" target="_blank">Sin celular: abrir la caja en este equipo</a></div>
+  <script>setInterval(async () => { if ((await (await fetch('/Home/Estado/@Model.Numero')).text()) === 'PAGADA') location.reload(); }, 3000);</script>
+}
+</div>
+@if (ViewBag.Cuotas is List<Cuota> q && q.Count > 0)
+{
+  <h3>Tabla de amortización</h3>
+  <table><tr><th># Cuota</th><th>Valor cuota</th><th>Interés pagado</th><th>Capital pagado</th><th>Saldo</th></tr>
+  @foreach (var x in q) { <tr><td>@x.Numero</td><td>@x.Valor.ToString("0.00")</td><td>@x.Interes.ToString("0.00")</td><td>@x.Capital.ToString("0.00")</td><td>@x.Saldo.ToString("0.00")</td></tr> }
+  </table>
+}
+@foreach (var (p, svg) in (List<(Partido, string)>)ViewBag.Mapas)
+{
+  <h3>@p.Local vs @p.Visitante — @p.Grupo — @p.Estadio · <a href="/Home/Rutas/@p.Codigo">Cómo llegar</a></h3>
+  <iframe scrolling="no" srcdoc="@Mapas.Pagina(svg)" onload="this.style.height=this.contentDocument.body.scrollHeight+'px'" style="width:100%;border:0;background:#10203f;border-radius:12px"></iframe>
+}

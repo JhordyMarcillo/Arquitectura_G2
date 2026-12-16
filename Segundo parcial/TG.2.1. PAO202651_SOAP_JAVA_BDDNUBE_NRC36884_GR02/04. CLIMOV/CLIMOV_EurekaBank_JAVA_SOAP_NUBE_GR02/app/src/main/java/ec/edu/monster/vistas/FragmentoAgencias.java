@@ -42,8 +42,21 @@ public class FragmentoAgencias extends Fragment {
             + "var o=L.circleMarker([-0.2201,-78.5123],{color:'red'}).addTo(m),c=[];"
             + "function agencia(lat,lon){L.marker([lat,lon]).addTo(m)}"
             + "function origen(lat,lon){o.setLatLng([lat,lon]);m.panTo([lat,lon])}"
-            + "function ruta(p){c.forEach(function(x){m.removeLayer(x)});c=[L.polyline(p,{weight:6}).addTo(m)];m.fitBounds(c[0].getBounds())}"
-            + "m.on('click',function(e){o.setLatLng(e.latlng);App.punto(e.latlng.lat,e.latlng.lng)});"
+            + "function ruta(p){limpiar();q=p;c=[L.polyline(p,{weight:6}).addTo(m)];m.fitBounds(c[0].getBounds())}"
+            + "var modo='partida',q=[],marcaD=null,marcaA=null;function setModo(x){modo=x}"
+            + "function limpiar(){c.forEach(function(x){m.removeLayer(x)});c=[];q=[];if(marcaA){m.removeLayer(marcaA);marcaA=null}}"
+            + "function km(v){return v>=1000?(v/1000).toFixed(1)+' km':Math.round(v)+' m'}"
+            + "function avance(la,lo,dist,seg){if(q.length<2)return '';var p=[la,lo],k=Math.cos(la*Math.PI/180),md=1e12,mi=0,mp=null;"
+            + "if(marcaA)marcaA.setLatLng(p);else marcaA=L.circleMarker(p,{color:'green',fillOpacity:1}).addTo(m);"
+            + "for(var i=0;i+1<q.length;i++){var a=q[i],b=q[i+1],dx=(b[1]-a[1])*k,dy=b[0]-a[0],l=dx*dx+dy*dy;"
+            + "var u=l?Math.max(0,Math.min(1,((lo-a[1])*k*dx+(la-a[0])*dy)/l)):0,x=[a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])],d=m.distance(p,x);"
+            + "if(d<md){md=d;mi=i;mp=x}}"
+            + "if(m.distance(p,q[q.length-1])<40)return 'Ha llegado a su destino.';"
+            + "var r=md+m.distance(mp,q[mi+1]);for(var j=mi+1;j+1<q.length;j++)r+=m.distance(q[j],q[j+1]);"
+            + "return 'Faltan '+km(r)+' (aprox. '+(dist?Math.round(seg*r/dist/60):0)+' min)'}"
+            + "m.on('click',function(e){var p=e.latlng;if(modo==='posicion'){App.avanzar(p.lat,p.lng);return}limpiar();"
+            + "if(modo==='llegada'){if(marcaD)marcaD.setLatLng(p);else marcaD=L.circleMarker(p,{color:'purple'}).addTo(m);App.destino(p.lat,p.lng)}"
+            + "else{o.setLatLng(p);App.punto(p.lat,p.lng)}});"
             + "</script></body></html>";
 
     private final List<DatosAgencia> agencias = new ArrayList<>();
@@ -53,6 +66,13 @@ public class FragmentoAgencias extends Fragment {
     private Spinner lista;
     private LinearLayout rutas;
     private TextView estado;
+    private static final String LIBRE = "Otro destino (toque el mapa)";
+    private TextView avance;
+    private Button botonRecorrido;
+    private double[] destino;
+    private DatosRuta elegida;
+    private boolean enRecorrido;
+    private android.location.LocationListener oyente;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -71,6 +91,26 @@ public class FragmentoAgencias extends Fragment {
         estado = new TextView(requireContext());
         estado.setText("Toque el mapa para cambiar el punto de partida.");
         pagina.addView(estado);
+        botonRecorrido = boton("Iniciar recorrido", this::alternarRecorrido);
+        pagina.addView(botonRecorrido);
+        avance = new TextView(requireContext());
+        avance.setTextSize(16);
+        avance.setTypeface(null, android.graphics.Typeface.BOLD);
+        pagina.addView(avance);
+        lista.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> padre, View vista, int posicion, long id) {
+                terminarRecorrido();
+                js("setModo('" + (destinoLibre() ? "llegada" : "partida") + "')");
+                if (destinoLibre()) {
+                    estado.setText("Toque el mapa para marcar la llegada.");
+                }
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> padre) {
+            }
+        });
 
         mapa = new WebView(requireContext());
         mapa.getSettings().setJavaScriptEnabled(true);
@@ -80,6 +120,16 @@ public class FragmentoAgencias extends Fragment {
                 latitud = lat;
                 longitud = lon;
                 estado.post(() -> estado.setText(String.format(Locale.ROOT, "Partida: %.4f, %.4f", lat, lon)));
+            }
+            @JavascriptInterface
+            public void destino(double lat, double lon) {
+                destino = new double[]{lat, lon};
+                estado.post(() -> estado.setText(String.format(Locale.ROOT, "Llegada: %.4f, %.4f", lat, lon)));
+            }
+
+            @JavascriptInterface
+            public void avanzar(double lat, double lon) {
+                estado.post(() -> mostrarAvance(lat, lon));
             }
         }, "App");
         mapa.setWebViewClient(new WebViewClient() {
@@ -110,6 +160,7 @@ public class FragmentoAgencias extends Fragment {
                 nombres.add(a.nombre);
                 js("agencia(" + a.latitud + "," + a.longitud + ")");
             }
+            nombres.add(LIBRE);
             lista.setAdapter(new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, nombres));
         }, this::error);
     }
@@ -141,11 +192,18 @@ public class FragmentoAgencias extends Fragment {
 
     private void calcular() {
         int i = lista.getSelectedItemPosition();
-        if (i < 0 || i >= agencias.size()) {
+        boolean libre = destinoLibre();
+        if (i < 0 || (!libre && i >= agencias.size())) {
             return;
         }
+        if (libre && destino == null) {
+            estado.setText("Toque el mapa para marcar la llegada.");
+            return;
+        }
+        String codigo = libre ? String.format(Locale.ROOT, "PUNTO:%.6f,%.6f", destino[0], destino[1]) : agencias.get(i).codigo;
+        terminarRecorrido();
         estado.setText("Calculando rutas...");
-        SesionApp.ejecutar(() -> SesionApp.SERVICIO.calcularRutas(agencias.get(i).codigo, latitud, longitud), r -> {
+        SesionApp.ejecutar(() -> SesionApp.SERVICIO.calcularRutas(codigo, latitud, longitud), r -> {
             if (getContext() == null) {
                 return;
             }
@@ -175,7 +233,67 @@ public class FragmentoAgencias extends Fragment {
         } catch (org.json.JSONException e) {
             return;
         }
+        terminarRecorrido();
+        elegida = ruta;
         js("ruta(" + puntos + ")");
+    }
+
+    private boolean destinoLibre() {
+        return LIBRE.equals(lista.getSelectedItem());
+    }
+
+    @SuppressLint("MissingPermission")
+    private void alternarRecorrido() {
+        if (enRecorrido) {
+            terminarRecorrido();
+            return;
+        }
+        if (elegida == null) {
+            estado.setText("Primero calcule las rutas.");
+            return;
+        }
+        enRecorrido = true;
+        botonRecorrido.setText("Detener recorrido");
+        js("setModo('posicion')");
+        mostrarAvance(latitud, longitud);
+        Context contexto = requireContext();
+        if (contexto.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            oyente = l -> mostrarAvance(l.getLatitude(), l.getLongitude());
+            LocationManager gestor = (LocationManager) contexto.getSystemService(Context.LOCATION_SERVICE);
+            if (gestor.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                gestor.requestLocationUpdates(LocationManager.GPS_PROVIDER, 3000, 5, oyente);
+            }
+        }
+    }
+
+    private void mostrarAvance(double lat, double lon) {
+        if (!enRecorrido || elegida == null) {
+            return;
+        }
+        mapa.evaluateJavascript(String.format(Locale.ROOT, "avance(%f,%f,%f,%f)", lat, lon,
+                (double) elegida.distanciaMetros, (double) elegida.duracionSegundos),
+                v -> avance.setText(v == null ? "" : v.replace("\"", "")));
+    }
+
+    private void terminarRecorrido() {
+        if (oyente != null && getContext() != null) {
+            ((LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE)).removeUpdates(oyente);
+            oyente = null;
+        }
+        enRecorrido = false;
+        if (botonRecorrido != null) {
+            botonRecorrido.setText("Iniciar recorrido");
+            avance.setText("");
+        }
+        if (mapa != null) {
+            js("if(marcaA){m.removeLayer(marcaA);marcaA=null}setModo('" + (destinoLibre() ? "llegada" : "partida") + "')");
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        terminarRecorrido();
+        super.onDestroyView();
     }
 
     private void js(String codigo) {

@@ -1,0 +1,12 @@
+@model Tabla
+<partial name="_Pestanas" model="(string)ViewBag.Tabla" />
+<p><a class="boton" href="/Admin/Editar/@ViewBag.Tabla">Registrar nuevo</a></p>
+<table><tr>@foreach (var c in Model.Columnas) { <th>@c</th> }<th></th></tr>
+@foreach (var f in Model.Filas)
+{
+  <tr>@foreach (var v in f) { <td>@v</td> }
+   <td style="white-space:nowrap"><a class="boton" href="/Admin/Editar/@ViewBag.Tabla?clave=@Uri.EscapeDataString(f[0])">✎</a>
+    <form method="post" asp-action="Eliminar" style="display:inline" onsubmit="return confirm('¿Eliminar?')">
+     <input type="hidden" name="tabla" value="@ViewBag.Tabla"><input type="hidden" name="clave" value="@f[0]"><button class="rojo" title="Eliminar">🗑</button></form></td></tr>
+}
+</table>

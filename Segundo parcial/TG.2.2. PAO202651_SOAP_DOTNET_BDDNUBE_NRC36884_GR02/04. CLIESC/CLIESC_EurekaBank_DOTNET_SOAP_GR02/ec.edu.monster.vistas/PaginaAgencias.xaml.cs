@@ -27,6 +27,9 @@ namespace ec.edu.monster.vistas
         private List<DatosRuta> rutas = new();
         private double? latitud, longitud;
         private bool mapaListo;
+        private bool enRecorrido;
+        private double? latDestino, lonDestino;
+        private const string PUNTO = "PUNTO";
 
         public PaginaAgencias(VentanaPrincipal ventana)
         {
@@ -46,6 +49,13 @@ namespace ec.edu.monster.vistas
                 CoreWebView2Environment entorno = await CoreWebView2Environment.CreateAsync(null, carpeta);
                 await Mapa.EnsureCoreWebView2Async(entorno);
                 Mapa.CoreWebView2.WebMessageReceived += Mapa_Mensaje;
+                // OpenStreetMap rechaza (403) las teselas sin Referer; NavigateToString carga la pagina sin origen.
+                Mapa.CoreWebView2.AddWebResourceRequestedFilter("https://*.tile.openstreetmap.org/*", CoreWebView2WebResourceContext.Image);
+                Mapa.CoreWebView2.WebResourceRequested += (_, a) =>
+                {
+                    a.Request.Headers.SetHeader("Referer", "https://eurekabank.gr02.local/");
+                    a.Request.Headers.SetHeader("User-Agent", "EurekaBankEscritorio/1.0 (proyecto academico ESPE)");
+                };
                 Mapa.CoreWebView2.NavigationCompleted += async (_, _) =>
                 {
                     mapaListo = true;
@@ -64,7 +74,7 @@ namespace ec.edu.monster.vistas
             try
             {
                 agencias = (await App.Servicio.ListarAgenciasAsync()).Agencias;
-                ComboAgencia.ItemsSource = agencias;
+                ComboAgencia.ItemsSource = agencias.Append(new DatosAgencia { Codigo = PUNTO, Nombre = "Otro destino (clic en el mapa)" }).ToList();
                 await Mapa.ExecuteScriptAsync("cargarAgencias(" + JsonSerializer.Serialize(agencias, JSON) + ")");
                 if (PUNTOS.Length > 0)
                 {
@@ -91,6 +101,17 @@ namespace ec.edu.monster.vistas
                 ComboOrigen.SelectionChanged += ComboOrigen_SelectionChanged;
                 TextoOrigen.Text = $"Punto del mapa: {latitud:0.0000}, {longitud:0.0000}";
                 LimpiarRutas();
+            }
+            else if (tipo == "destino")
+            {
+                latDestino = raiz.GetProperty("lat").GetDouble();
+                lonDestino = raiz.GetProperty("lon").GetDouble();
+                TextoAgencia.Text = $"Punto de llegada: {latDestino:0.0000}, {lonDestino:0.0000}";
+                LimpiarRutas();
+            }
+            else if (tipo == "posicion")
+            {
+                _ = AvanzarAsync(raiz.GetProperty("lat").GetDouble(), raiz.GetProperty("lon").GetDouble());
             }
             else if (tipo == "agencia")
             {
@@ -120,7 +141,13 @@ namespace ec.edu.monster.vistas
         private async void ComboAgencia_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             LimpiarRutas();
-            if (ComboAgencia.SelectedItem is DatosAgencia a)
+            bool libre = (ComboAgencia.SelectedItem as DatosAgencia)?.Codigo == PUNTO;
+            if (mapaListo) await Mapa.ExecuteScriptAsync(libre ? "setModo('llegada')" : "setModo('partida')");
+            if (libre)
+            {
+                TextoAgencia.Text = "Haga clic en el mapa para marcar el punto de llegada.";
+            }
+            else if (ComboAgencia.SelectedItem is DatosAgencia a)
             {
                 TextoAgencia.Text = $"{a.Direccion}, {a.Ciudad}\nTel. {a.Telefono} · {a.Correo}\nHorario: {a.Horario}\nServicios: {a.Servicios}";
                 if (mapaListo)
@@ -134,11 +161,17 @@ namespace ec.edu.monster.vistas
         {
             if (latitud is null || longitud is null) { ventana.Notificar("Indique el punto de partida.", esError: true); return; }
             if (ComboAgencia.SelectedItem is not DatosAgencia a) { ventana.Notificar("Seleccione una agencia.", esError: true); return; }
+            string codigo = a.Codigo;
+            if (codigo == PUNTO)
+            {
+                if (latDestino is null || lonDestino is null) { ventana.Notificar("Marque el punto de llegada en el mapa.", esError: true); return; }
+                codigo = FormattableString.Invariant($"PUNTO:{latDestino.Value:0.000000},{lonDestino.Value:0.000000}");
+            }
             BotonRutas.IsEnabled = false;
             TextoEstado.Text = "Calculando rutas con OSRM...";
             try
             {
-                rutas = (await App.Servicio.ObtenerRutasAsync(a.Codigo, latitud.Value, longitud.Value)).Rutas;
+                rutas = (await App.Servicio.ObtenerRutasAsync(codigo, latitud.Value, longitud.Value)).Rutas;
                 ListaRutas.ItemsSource = rutas.Select(r => $"Ruta {r.Numero} · {r.DistanciaTexto} · {r.DuracionTexto}"
                         + (r.MasRapida ? "  [MAS RAPIDA]" : "") + (r.MasCorta ? "  [MAS CORTA]" : "")).ToList();
                 TextoEstado.Text = rutas.Count == 1 ? "Se encontro una sola ruta." : $"{rutas.Count} rutas alternativas calculadas con OSRM.";
@@ -175,8 +208,37 @@ namespace ec.edu.monster.vistas
             await Mapa.ExecuteScriptAsync($"seleccionarRuta({i})");
         }
 
+        private async void Recorrido_Click(object sender, RoutedEventArgs e)
+        {
+            if (enRecorrido) { TerminarRecorrido(); return; }
+            if (rutas.Count == 0 || latitud is null || longitud is null) { ventana.Notificar("Primero calcule las rutas.", esError: true); return; }
+            enRecorrido = true;
+            BotonRecorrido.Content = "Detener recorrido";
+            await Mapa.ExecuteScriptAsync("setModo('posicion')");
+            await AvanzarAsync(latitud.Value, longitud.Value);
+        }
+
+        /// <summary>Muestra cuanto falta desde la posicion indicada (clic en el mapa durante el recorrido).</summary>
+        private async Task AvanzarAsync(double lat, double lon)
+        {
+            if (!enRecorrido) return;
+            string json = await Mapa.ExecuteScriptAsync(FormattableString.Invariant($"avance({lat},{lon})"));
+            TextoAvance.Text = JsonSerializer.Deserialize<string>(json) + "  (clic en el mapa para avanzar)";
+        }
+
+        private void TerminarRecorrido()
+        {
+            enRecorrido = false;
+            BotonRecorrido.Content = "Iniciar recorrido";
+            TextoAvance.Text = string.Empty;
+            if (!mapaListo) return;
+            bool libre = (ComboAgencia.SelectedItem as DatosAgencia)?.Codigo == PUNTO;
+            _ = Mapa.ExecuteScriptAsync(libre ? "finRecorrido();setModo('llegada')" : "finRecorrido();setModo('partida')");
+        }
+
         private void LimpiarRutas()
         {
+            TerminarRecorrido();
             rutas = new List<DatosRuta>();
             ListaRutas.ItemsSource = null;
             ListaIndicaciones.ItemsSource = null;
@@ -199,10 +261,26 @@ const enviar=o=>window.chrome.webview.postMessage(o);
 function cargarAgencias(lista){const lim=[];lista.forEach(a=>{const m=L.marker([a.latitud,a.longitud],{title:a.nombre}).addTo(mapa).bindPopup('<b>'+a.nombre+'</b><br>'+a.direccion+'<br>'+a.horario);m.on('click',()=>enviar({tipo:'agencia',codigo:a.codigo}));marcadores[a.codigo]=m;lim.push([a.latitud,a.longitud]);});if(lim.length)mapa.fitBounds(lim,{padding:[40,40]});}
 function resaltarAgencia(c){const m=marcadores[c];if(m){m.openPopup();mapa.panTo(m.getLatLng());}}
 function fijarOrigen(lat,lon){const ic=L.divIcon({className:'',html:'<div class="yo"></div>',iconSize:[16,16],iconAnchor:[8,8]});if(origen)origen.setLatLng([lat,lon]);else origen=L.marker([lat,lon],{icon:ic}).addTo(mapa).bindPopup('Punto de partida');}
-function limpiarRutas(){capas.forEach(c=>mapa.removeLayer(c));capas=[];}
-function dibujarRutas(rutas){limpiarRutas();capas=rutas.map((r,i)=>L.polyline(r.trazado,{color:COLORES[i%4],weight:5,opacity:.45}).addTo(mapa));}
-function seleccionarRuta(i){capas.forEach((c,j)=>{c.setStyle({weight:j===i?8:5,opacity:j===i?.95:.35});if(j===i)c.bringToFront();});if(capas[i])mapa.fitBounds(capas[i].getBounds(),{padding:[40,40]});}
-mapa.on('click',e=>{fijarOrigen(e.latlng.lat,e.latlng.lng);limpiarRutas();enviar({tipo:'origen',lat:e.latlng.lat,lon:e.latlng.lng});});
+function limpiarRutas(){capas.forEach(c=>mapa.removeLayer(c));capas=[];rutasJs=[];finRecorrido();}
+function dibujarRutas(rutas){limpiarRutas();rutasJs=rutas;capas=rutas.map((r,i)=>L.polyline(r.trazado,{color:COLORES[i%4],weight:5,opacity:.45}).addTo(mapa));}
+function seleccionarRuta(i){elegida=i;capas.forEach((c,j)=>{c.setStyle({weight:j===i?8:5,opacity:j===i?.95:.35});if(j===i)c.bringToFront();});if(capas[i])mapa.fitBounds(capas[i].getBounds(),{padding:[40,40]});}
+// ---- destino libre y avance del recorrido ----
+let modo='partida',rutasJs=[],elegida=0,marcaDestino=null,marcaActual=null;
+function setModo(x){modo=x;}
+function fijarDestino(lat,lon){if(marcaDestino)marcaDestino.setLatLng([lat,lon]);else marcaDestino=L.marker([lat,lon]).addTo(mapa).bindPopup('Destino elegido');}
+function finRecorrido(){if(marcaActual){mapa.removeLayer(marcaActual);marcaActual=null;}}
+const txtKm=m=>m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m';
+function avance(lat,lon){const r=rutasJs[elegida];if(!r)return '';const pos=[lat,lon];
+if(marcaActual)marcaActual.setLatLng(pos);else marcaActual=L.circleMarker(pos,{radius:8,color:'#fff',weight:3,fillColor:'#16a34a',fillOpacity:1}).addTo(mapa);
+const t=r.trazado,k=Math.cos(lat*Math.PI/180);let mejor=null;
+for(let i=0;i+1<t.length;i++){const a=t[i],b=t[i+1],dx=(b[1]-a[1])*k,dy=b[0]-a[0],l=dx*dx+dy*dy;
+const u=l?Math.max(0,Math.min(1,((lon-a[1])*k*dx+(lat-a[0])*dy)/l)):0,p=[a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])],d=mapa.distance(pos,p);
+if(!mejor||d<mejor.d)mejor={d:d,i:i,p:p};}
+if(!mejor)return '';if(mapa.distance(pos,t[t.length-1])<40)return 'Ha llegado a su destino.';
+let resto=mapa.distance(mejor.p,t[mejor.i+1]);for(let j=mejor.i+1;j+1<t.length;j++)resto+=mapa.distance(t[j],t[j+1]);
+resto+=mejor.d;const min=r.distanciaMetros?Math.round(r.duracionSegundos*resto/r.distanciaMetros/60):0;
+return 'Faltan '+txtKm(resto)+' (aprox. '+min+' min)'+(mejor.d>200?' - esta a '+txtKm(mejor.d)+' de la ruta':'');}
+mapa.on('click',e=>{const lat=e.latlng.lat,lon=e.latlng.lng;if(modo==='posicion'){enviar({tipo:'posicion',lat:lat,lon:lon});return;}limpiarRutas();if(modo==='llegada'){fijarDestino(lat,lon);enviar({tipo:'destino',lat:lat,lon:lon});}else{fijarOrigen(lat,lon);enviar({tipo:'origen',lat:lat,lon:lon});}});
 </script></body></html>
 """;
     }

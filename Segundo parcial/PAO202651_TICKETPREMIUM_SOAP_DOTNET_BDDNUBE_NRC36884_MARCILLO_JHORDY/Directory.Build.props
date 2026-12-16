@@ -1,0 +1,7 @@
+<Project>
+  <!-- La ruta del proyecto es muy larga: obj y bin van a una ruta corta (Android y el driver de SQL Server fallan con mas de 260). -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(LOCALAPPDATA)\TicketPremiumMarcillo\$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(LOCALAPPDATA)\TicketPremiumMarcillo\$(MSBuildProjectName)\bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

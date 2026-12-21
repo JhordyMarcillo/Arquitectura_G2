@@ -58,7 +58,7 @@ public class Escritorio extends Application {
             x.close();
         });
         local.start();
-        ventana.setTitle("Ticket Premium Monster - Mundial 2030 (Marcillo Jhordy)");
+        ventana.setTitle("Ticket Premium Monster - Mundial 2030 (GR02)");
         ventana.setOnCloseRequest(e -> { local.stop(0); Platform.exit(); });
         ingreso();
         ventana.show();
